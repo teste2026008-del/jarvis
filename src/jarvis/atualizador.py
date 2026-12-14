@@ -1,4 +1,5 @@
 """Atualizador automatico do Jarvis instalado no Windows."""
+
 from __future__ import annotations
 
 import hashlib
