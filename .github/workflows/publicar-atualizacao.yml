@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: publicar-jarvis-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Testes e instalador Windows
@@ -21,7 +25,16 @@ jobs:
           cache-dependency-path: pyproject.toml
       - name: Instalar Inno Setup
         run: choco install innosetup --no-progress -y
+      - name: Instalar dependencias e Jarvis
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r packaging/requirements-build.txt
+          python -m pip install --no-deps .
+          python -m pip install pytest
+      - name: Executar testes
+        run: python -m pytest -q
       - name: Preparar versao desta compilacao
+        id: versao
         shell: pwsh
         run: |
           $versao = "0.9.$env:GITHUB_RUN_NUMBER"
@@ -31,25 +44,18 @@ jobs:
           $init = Get-Content src/jarvis/__init__.py -Raw
           $init = [regex]::Replace($init, '__version__ = "[^"]+"', ('__version__ = "' + $versao + '"'), 1)
           Set-Content src/jarvis/__init__.py $init -Encoding utf8
-          "JARVIS_VERSION=$versao" >> $env:GITHUB_ENV
-      - name: Instalar dependencias de build
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r packaging/requirements-build.txt
-          python -m pip install --no-deps .
-      - name: Instalar ferramenta de testes
-        run: python -m pip install pytest
-      - name: Executar testes
-        run: python -m pytest -q
+          "version=$versao" >> $env:GITHUB_OUTPUT
       - name: Gerar instalador Windows
         shell: pwsh
         run: powershell -ExecutionPolicy Bypass -File packaging/build.ps1
       - name: Publicar release e instalador
         env:
           GH_TOKEN: ${{ github.token }}
+          JARVIS_VERSION: ${{ steps.versao.outputs.version }}
         shell: pwsh
         run: |
           $arquivo = "dist/Jarvis-Setup-$env:JARVIS_VERSION.exe"
-          $hash = "${arquivo}.sha256.txt"
+          $hash = "$arquivo.sha256.txt"
           if (!(Test-Path $arquivo)) { throw "Instalador nao encontrado: $arquivo" }
+          if (!(Test-Path $hash)) { throw "Checksum nao encontrado: $hash" }
           gh release create "v$env:JARVIS_VERSION" $arquivo $hash --title "Jarvis $env:JARVIS_VERSION" --notes "Atualizacao automatica do Jarvis para Windows." --latest
