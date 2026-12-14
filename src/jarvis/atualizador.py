@@ -29,9 +29,7 @@ def _versao_partes(valor: str) -> tuple[int, ...]:
 def _baixar_atualizacao() -> Path | None:
     try:
         with httpx.Client(timeout=_TIMEOUT, follow_redirects=True) as client:
-            resposta = client.get(
-                _API, headers={"Accept": "application/vnd.github+json"}
-            )
+            resposta = client.get(_API, headers={"Accept": "application/vnd.github+json"})
             resposta.raise_for_status()
             release = resposta.json()
             versao = str(release.get("tag_name", "")).lstrip("v")
@@ -78,7 +76,7 @@ def verificar_e_instalar() -> bool:
     pid = os.getpid()
     script = Path(tempfile.gettempdir()) / "jarvis-atualizar.cmd"
     comando_espera = (
-        f'powershell -NoProfile -ExecutionPolicy Bypass -Command '
+        f"powershell -NoProfile -ExecutionPolicy Bypass -Command "
         f'"while (Get-Process -Id {pid} -ErrorAction SilentlyContinue) '
         f'{{ Start-Sleep -Milliseconds 500 }}"'
     )
