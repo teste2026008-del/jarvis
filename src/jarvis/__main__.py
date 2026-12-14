@@ -97,6 +97,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.criar_atalho:
         return _create_shortcut()
 
+    # Verificacao automatica; falhas de rede nunca impedem a abertura do Jarvis.
+    try:
+        from jarvis.atualizador import verificar_e_instalar
+
+        if verificar_e_instalar():
+            return 0
+    except Exception:  # noqa: BLE001
+        logger.warning("falha na verificacao automatica de atualizacao", exc_info=True)
+
     log_file: Path | None = None
     try:
         # No modo orb a janela abre mesmo sem chave (ela mesma pede a chave).
