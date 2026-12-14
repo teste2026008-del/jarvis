@@ -37,6 +37,8 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r packaging/requirements-build.txt
           python -m pip install --no-deps .
+      - name: Instalar ferramenta de testes
+        run: python -m pip install pytest
       - name: Executar testes
         run: python -m pytest -q
       - name: Gerar instalador Windows
