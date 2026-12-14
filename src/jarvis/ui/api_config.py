@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 from urllib.parse import urlsplit
 
-from jarvis import __version__, armazenamento, verificacao, vozes
+from jarvis import __version__, armazenamento, integracoes, verificacao, vozes
 from jarvis.config import Settings
 from jarvis.logging_setup import registrar_segredos
 from jarvis.microfone import MSG_EM_USO, TesteMicrofone, tocar_pcm
@@ -61,6 +61,9 @@ METODOS_PUBLICOS: tuple[str, ...] = (
     "elevenlabs_listar_vozes",
     "elevenlabs_salvar",
     "elevenlabs_testar",
+    "integracoes_estado",
+    "integracao_conectar",
+    "integracao_desconectar",
     "estado_config",
     "microfone_iniciar",
     "microfone_parar",
@@ -523,6 +526,30 @@ class ApiJs:
             "mensagem": "Voltei para a voz do Google. A chave do ElevenLabs continua no .env "
             "do projeto: para religar, escolha a voz do ElevenLabs em Geral.",
         }
+
+    # ------------------------------------------------------------- integracoes
+    @_seguro(lambda: {})
+    def integracoes_estado(self) -> dict[str, Any]:
+        """Estado das conexoes, sem devolver tokens ou segredos."""
+        return integracoes.estado()
+
+    @_seguro(_falha)
+    def integracao_conectar(
+        self, servico: object, token: object = "", identificador: object = ""
+    ) -> dict[str, Any]:
+        """Testa a credencial contra a API oficial e so entao a salva localmente."""
+        if not isinstance(servico, str):
+            return {"ok": False, "mensagem": "Integração inválida."}
+        return integracoes.conectar(
+            servico, _texto(token), _texto(identificador), transport=self._transporte_http
+        )
+
+    @_seguro(_falha)
+    def integracao_desconectar(self, servico: object) -> dict[str, Any]:
+        """Remove do .env local as credenciais da integracao selecionada."""
+        if not isinstance(servico, str):
+            return {"ok": False, "mensagem": "Integração inválida."}
+        return integracoes.desconectar(servico)
 
     # ------------------------------------------------------------------- links
     @_seguro(lambda: False)
