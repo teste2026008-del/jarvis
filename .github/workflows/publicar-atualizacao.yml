@@ -1,0 +1,53 @@
+name: Testar e publicar atualizacao do Jarvis
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Testes e instalador Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Instalar Inno Setup
+        run: choco install innosetup --no-progress -y
+      - name: Preparar versao desta compilacao
+        shell: pwsh
+        run: |
+          $versao = "0.9.$env:GITHUB_RUN_NUMBER"
+          $pyproject = Get-Content pyproject.toml -Raw
+          $pyproject = [regex]::Replace($pyproject, '(?m)^version = "[^"]+"', ('version = "' + $versao + '"'), 1)
+          Set-Content pyproject.toml $pyproject -Encoding utf8
+          $init = Get-Content src/jarvis/__init__.py -Raw
+          $init = [regex]::Replace($init, '__version__ = "[^"]+"', ('__version__ = "' + $versao + '"'), 1)
+          Set-Content src/jarvis/__init__.py $init -Encoding utf8
+          "JARVIS_VERSION=$versao" >> $env:GITHUB_ENV
+      - name: Instalar dependencias de build
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r packaging/requirements-build.txt
+          python -m pip install --no-deps .
+      - name: Executar testes
+        run: python -m pytest -q
+      - name: Gerar instalador Windows
+        shell: pwsh
+        run: powershell -ExecutionPolicy Bypass -File packaging/build.ps1
+      - name: Publicar release e instalador
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $arquivo = "dist/Jarvis-Setup-$env:JARVIS_VERSION.exe"
+          $hash = "$arquivo.sha256.txt"
+          if (!(Test-Path $arquivo)) { throw "Instalador nao encontrado: $arquivo" }
+          gh release create "v$env:JARVIS_VERSION" $arquivo $hash --title "Jarvis $env:JARVIS_VERSION" --notes "Atualizacao automatica do Jarvis para Windows." --latest
