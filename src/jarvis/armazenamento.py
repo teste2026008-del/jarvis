@@ -43,7 +43,7 @@ CHAVES_PERMITIDAS: frozenset[str] = frozenset(
     }
 )
 
-_VALOR_SEGURO = re.compile(r"[A-Za-z0-9_.:|+=/\\-]{1,4096}")
+_VALOR_SEGURO = re.compile(r"[A-Za-z0-9_.:|+=/-]{1,4096}")
 _LINHA_VARIAVEL = re.compile(r"^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=")
 
 _CABECALHO = (
