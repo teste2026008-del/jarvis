@@ -52,26 +52,43 @@ def estado() -> dict[str, dict[str, Any]]:
     return resultado
 
 
-def _requisicao(servico: str, token: str, identificador: str, transport: Any = None) -> dict[str, Any]:
+def _requisicao(
+    servico: str, token: str, identificador: str, transport: Any = None
+) -> dict[str, Any]:
     headers = {"Authorization": f"Bearer {token}", "Accept": "application/json"}
     with httpx.Client(timeout=TIMEOUT, follow_redirects=True, transport=transport) as client:
         if servico == "cloudflare":
-            resposta = client.get("https://api.cloudflare.com/client/v4/user/tokens/verify", headers=headers)
+            resposta = client.get(
+                "https://api.cloudflare.com/client/v4/user/tokens/verify",
+                headers=headers,
+            )
             dados = resposta.json()
             if resposta.is_success and dados.get("success") is True:
                 status = dados.get("result", {}).get("status", "active")
                 if status != "active":
-                    return {"ok": False, "mensagem": "O token Cloudflare existe, mas não está ativo."}
+                    return {
+                        "ok": False,
+                        "mensagem": "O token Cloudflare existe, mas não está ativo.",
+                    }
                 return {"ok": True, "mensagem": "Cloudflare conectado e token ativo."}
-            return {"ok": False, "mensagem": "A Cloudflare recusou o token. Confira a chave e as permissões."}
+            return {
+                "ok": False,
+                "mensagem": "A Cloudflare recusou o token. Confira a chave e as permissões.",
+            }
 
         if servico == "github":
-            resposta = client.get("https://api.github.com/user", headers={**headers, "X-GitHub-Api-Version": "2022-11-28"})
+            resposta = client.get(
+                "https://api.github.com/user",
+                headers={**headers, "X-GitHub-Api-Version": "2022-11-28"},
+            )
             if resposta.is_success:
                 dados = resposta.json()
                 usuario = dados.get("login", "conta conectada")
                 return {"ok": True, "mensagem": f"GitHub conectado como @{usuario}."}
-            return {"ok": False, "mensagem": "O GitHub recusou o token. Confira a chave e o acesso à conta."}
+            return {
+                "ok": False,
+                "mensagem": "O GitHub recusou o token. Confira a chave e o acesso à conta.",
+            }
 
         resposta = client.get(
             f"https://graph.facebook.com/v27.0/{identificador}",
@@ -84,20 +101,33 @@ def _requisicao(servico: str, token: str, identificador: str, transport: Any = N
             nome = dados.get("verified_name", "")
             detalhe = f" ({nome})" if nome else ""
             return {"ok": True, "mensagem": f"WhatsApp conectado: {numero}{detalhe}."}
-        return {"ok": False, "mensagem": "A Meta recusou o token ou o ID do número. Confira as permissões WhatsApp Business."}
+        return {
+            "ok": False,
+            "mensagem": (
+                "A Meta recusou o token ou o ID do número. "
+                "Confira as permissões WhatsApp Business."
+            ),
+        }
 
 
-def conectar(servico: str, token: str, identificador: str = "", transport: Any = None) -> dict[str, Any]:
+def conectar(
+    servico: str, token: str, identificador: str = "", transport: Any = None
+) -> dict[str, Any]:
     if servico not in SERVICOS:
         return {"ok": False, "mensagem": "Integração desconhecida."}
     item = SERVICOS[servico]
     salvas = _credenciais()
     token = token.strip() or salvas.get(item["token"], "")
-    identificador = identificador.strip() or (salvas.get(item["extra"], "") if item["extra"] else "")
+    identificador = identificador.strip() or (
+        salvas.get(item["extra"], "") if item["extra"] else ""
+    )
     if len(token) < 20 or len(token) > 4096:
         return {"ok": False, "mensagem": "Informe um token válido."}
     if servico == "whatsapp" and (not identificador.isdigit() or len(identificador) < 5):
-        return {"ok": False, "mensagem": "Informe o ID numérico do telefone do WhatsApp Cloud API."}
+        return {
+            "ok": False,
+            "mensagem": "Informe o ID numérico do telefone do WhatsApp Cloud API.",
+        }
     resultado = _requisicao(servico, token, identificador, transport)
     if not resultado["ok"]:
         return resultado
@@ -105,7 +135,10 @@ def conectar(servico: str, token: str, identificador: str = "", transport: Any =
     if item["extra"]:
         alteracoes[item["extra"]] = identificador
     if not armazenamento.salvar_segredos(alteracoes):
-        return {"ok": False, "mensagem": "Conectou, mas não consegui guardar a credencial neste computador."}
+        return {
+            "ok": False,
+            "mensagem": "Conectou, mas não consegui guardar a credencial neste computador.",
+        }
     return resultado
 
 
