@@ -50,6 +50,6 @@ jobs:
         shell: pwsh
         run: |
           $arquivo = "dist/Jarvis-Setup-$env:JARVIS_VERSION.exe"
-          $hash = "$arquivo.sha256.txt"
+          $hash = "${arquivo}.sha256.txt"
           if (!(Test-Path $arquivo)) { throw "Instalador nao encontrado: $arquivo" }
           gh release create "v$env:JARVIS_VERSION" $arquivo $hash --title "Jarvis $env:JARVIS_VERSION" --notes "Atualizacao automatica do Jarvis para Windows." --latest
