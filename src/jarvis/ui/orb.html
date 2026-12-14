@@ -405,6 +405,12 @@
   .avisos li::marker { color: var(--destaque); }
   .acoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
 
+  .integracao-card { margin: 0 0 14px; padding: 13px 14px; border: 1px solid var(--linha); border-radius: 6px; background: var(--vidro); }
+  .integracao-topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .integracao-topo h2 { margin: 0 0 8px; }
+  .estado-integracao { font-size: 11px; padding: 4px 8px; border: 1px solid var(--linha); border-radius: 999px; color: var(--texto2); white-space: nowrap; }
+  .estado-integracao.ligado { color: var(--ok); border-color: var(--ok); }
+
   /* cartoes de voz */
   .cartoes-voz { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
   .cartao-voz {
@@ -834,6 +840,7 @@
     </div>
     <div class="abas" role="tablist" aria-label="Seções das configurações">
       <button id="cfg-aba-geral" type="button" role="tab" aria-controls="cfg-painel-geral" aria-selected="true" tabindex="0" data-aba="geral">Geral</button>
+      <button id="cfg-aba-conexoes" type="button" role="tab" aria-controls="cfg-painel-conexoes" aria-selected="false" tabindex="-1" data-aba="conexoes">Conexões</button>
       <button id="cfg-aba-permissoes" type="button" role="tab" aria-controls="cfg-painel-permissoes" aria-selected="false" tabindex="-1" data-aba="permissoes">Permissões</button>
       <button id="cfg-aba-chave" type="button" role="tab" aria-controls="cfg-painel-chave" aria-selected="false" tabindex="-1" data-aba="chave">Chave do Google</button>
       <button id="cfg-aba-elevenlabs" type="button" role="tab" aria-controls="cfg-painel-elevenlabs" aria-selected="false" tabindex="-1" data-aba="elevenlabs">Voz personalizada (ElevenLabs)</button>
@@ -865,6 +872,33 @@
           <button id="cfg-escolher-visual" class="botao" type="button">Escolher visual</button>
           <span class="fraco pequeno">muda na hora</span>
         </div>
+      </section>
+
+      <section id="cfg-painel-conexoes" role="tabpanel" aria-labelledby="cfg-aba-conexoes" tabindex="0" hidden>
+        <p>Conecte suas contas para permitir que o Jarvis acesse os serviços oficiais. Cada conexão é testada antes de salvar.</p>
+        <div class="integracao-card">
+          <div class="integracao-topo"><h2>WhatsApp Cloud API</h2><span id="cfg-whatsapp-estado" class="estado-integracao">Desconectado</span></div>
+          <p class="fraco pequeno">Conexão oficial da Meta. Use um token válido e o ID do número de telefone do WhatsApp Business.</p>
+          <div class="campo"><label for="cfg-whatsapp-token">Token de acesso da Meta</label><input id="cfg-whatsapp-token" class="chave" type="password" autocomplete="off" spellcheck="false" placeholder="Cole o token de acesso"></div>
+          <div class="campo"><label for="cfg-whatsapp-id">Phone Number ID</label><input id="cfg-whatsapp-id" type="text" inputmode="numeric" autocomplete="off" placeholder="ID numérico do telefone"></div>
+          <div class="acoes"><button id="cfg-whatsapp-conectar" class="botao primario" type="button">Testar e conectar</button><button id="cfg-whatsapp-desconectar" class="botao perigo" type="button">Desconectar</button><button class="botao mostrar" type="button" data-alvo="cfg-whatsapp-token" aria-pressed="false">Mostrar token</button></div>
+          <p id="cfg-whatsapp-res" class="resultado" role="status" aria-live="polite"></p>
+        </div>
+        <div class="integracao-card">
+          <div class="integracao-topo"><h2>Cloudflare</h2><span id="cfg-cloudflare-estado" class="estado-integracao">Desconectado</span></div>
+          <p class="fraco pequeno">Conecte um API Token com as permissões necessárias para os recursos que deseja gerenciar.</p>
+          <div class="campo"><label for="cfg-cloudflare-token">API Token</label><input id="cfg-cloudflare-token" class="chave" type="password" autocomplete="off" spellcheck="false" placeholder="Cole o API Token da Cloudflare"></div>
+          <div class="acoes"><button id="cfg-cloudflare-conectar" class="botao primario" type="button">Testar e conectar</button><button id="cfg-cloudflare-desconectar" class="botao perigo" type="button">Desconectar</button><button class="botao mostrar" type="button" data-alvo="cfg-cloudflare-token" aria-pressed="false">Mostrar token</button></div>
+          <p id="cfg-cloudflare-res" class="resultado" role="status" aria-live="polite"></p>
+        </div>
+        <div class="integracao-card">
+          <div class="integracao-topo"><h2>GitHub</h2><span id="cfg-github-estado" class="estado-integracao">Desconectado</span></div>
+          <p class="fraco pequeno">Conecte um Personal Access Token para identificar sua conta e permitir acesso aos repositórios conforme as permissões do token.</p>
+          <div class="campo"><label for="cfg-github-token">Personal Access Token</label><input id="cfg-github-token" class="chave" type="password" autocomplete="off" spellcheck="false" placeholder="Cole seu token do GitHub"></div>
+          <div class="acoes"><button id="cfg-github-conectar" class="botao primario" type="button">Testar e conectar</button><button id="cfg-github-desconectar" class="botao perigo" type="button">Desconectar</button><button class="botao mostrar" type="button" data-alvo="cfg-github-token" aria-pressed="false">Mostrar token</button></div>
+          <p id="cfg-github-res" class="resultado" role="status" aria-live="polite"></p>
+        </div>
+        <p class="nota">Os tokens são guardados apenas neste computador. O Jarvis nunca mostra o valor salvo. Para receber mensagens do WhatsApp automaticamente também será necessário configurar um webhook público na Meta.</p>
       </section>
 
       <section id="cfg-painel-permissoes" role="tabpanel" aria-labelledby="cfg-aba-permissoes" tabindex="0" hidden>
@@ -2671,11 +2705,63 @@
     elRes: $("cfg-el-res"),
     versao: $("cfg-versao"), pastaConfig: $("cfg-pasta-config"), pastaLogs: $("cfg-pasta-logs"), sobreRes: $("cfg-sobre-res"),
   };
-  const ABAS = ["geral", "permissoes", "chave", "elevenlabs", "sobre"];
+  const ABAS = ["geral", "conexoes", "permissoes", "chave", "elevenlabs", "sobre"];
   const painel = { aba: "geral", voz: cfgEstado.voz, fonte: cfgEstado.fonte_voz, sujo: false, avisouSujo: false, abridor: null, vozesEl: [] };
   const testeCfg = criarTesteChave(cx.chave, cx.testar, cx.chaveRes, null);
   testeCfg.permitirSalva = () => cfgEstado.tem_chave;
   let permCfg = montarPermissoes($("cfg-permissoes"), "cfg-perm", () => marcarSujo());
+
+  const SERVICOS_INTEGRACAO = ["whatsapp", "cloudflare", "github"];
+  const CAMPOS_INTEGRACAO = {
+    whatsapp: { token: $("cfg-whatsapp-token"), extra: $("cfg-whatsapp-id") },
+    cloudflare: { token: $("cfg-cloudflare-token"), extra: null },
+    github: { token: $("cfg-github-token"), extra: null },
+  };
+  function renderizarIntegracoes(estado) {
+    for (const servico of SERVICOS_INTEGRACAO) {
+      const info = estado && estado[servico] ? estado[servico] : {};
+      const conectado = info.conectado === true;
+      const selo = $("cfg-" + servico + "-estado");
+      selo.textContent = conectado ? "Conectado" : info.credencial_salva ? "Credencial salva" : "Desconectado";
+      selo.classList.toggle("ligado", conectado);
+      if (servico === "whatsapp" && info.identificador && !CAMPOS_INTEGRACAO.whatsapp.extra.value) {
+        CAMPOS_INTEGRACAO.whatsapp.extra.value = info.identificador;
+      }
+    }
+  }
+  async function atualizarEstadoIntegracoes() {
+    const estado = await api("integracoes_estado");
+    if (estado && typeof estado === "object") renderizarIntegracoes(estado);
+  }
+  async function conectarIntegracao(servico) {
+    const campos = CAMPOS_INTEGRACAO[servico];
+    const botao = $("cfg-" + servico + "-conectar");
+    const resultado = $("cfg-" + servico + "-res");
+    if (ocupado(botao)) return;
+    const restaurar = ocupar(botao, "Testando…");
+    mostrarResultado(resultado, "neutro", "Validando a conexão com o serviço oficial…");
+    const r = await api("integracao_conectar", servico, campos.token.value.trim(), campos.extra ? campos.extra.value.trim() : "");
+    restaurar();
+    mostrarResultado(resultado, deuCerto(r) ? "ok" : "erro", mensagemDe(r, deuCerto(r) ? "Conectado." : "Não foi possível conectar."));
+    if (deuCerto(r)) {
+      campos.token.value = "";
+      ocultarChave(campos.token);
+      await atualizarEstadoIntegracoes();
+    }
+  }
+  async function desconectarIntegracao(servico) {
+    const r = await api("integracao_desconectar", servico);
+    mostrarResultado($("cfg-" + servico + "-res"), deuCerto(r) ? "ok" : "erro", mensagemDe(r, "Não consegui desconectar."));
+    if (deuCerto(r)) {
+      CAMPOS_INTEGRACAO[servico].token.value = "";
+      if (CAMPOS_INTEGRACAO[servico].extra) CAMPOS_INTEGRACAO[servico].extra.value = "";
+      await atualizarEstadoIntegracoes();
+    }
+  }
+  for (const servico of SERVICOS_INTEGRACAO) {
+    $("cfg-" + servico + "-conectar").addEventListener("click", () => conectarIntegracao(servico));
+    $("cfg-" + servico + "-desconectar").addEventListener("click", () => desconectarIntegracao(servico));
+  }
 
   function selecionarAba(aba, focar) {
     const id = ABAS.includes(aba) ? aba : "geral";
@@ -2783,6 +2869,7 @@
       atualizarInert();
       selecionarAba(aba, true);
       // Textos e estado oficiais das permissoes (fora do app fica a copia da pagina).
+      await atualizarEstadoIntegracoes();
       const rp = await api("permissoes_estado");
       if (deuCerto(rp) && !el.config.hidden) {
         receberTextosPermissoes(rp);
