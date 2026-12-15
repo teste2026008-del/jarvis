@@ -47,7 +47,13 @@ LINKS: Mapping[str, str] = types.MappingProxyType(
 )
 # Hosts aceitos por abrir_link (segunda trava: mesmo que LINKS fosse trocado).
 HOSTS_LINKS: frozenset[str] = frozenset(
-    {"aistudio.google.com", "elevenlabs.io", "github.com", "www.instagram.com"}
+    {
+        "aistudio.google.com",
+        "disparos-api.teste2026008.workers.dev",
+        "elevenlabs.io",
+        "github.com",
+        "www.instagram.com",
+    }
 )
 PASTAS: tuple[str, ...] = ("pasta_config", "pasta_logs")
 
