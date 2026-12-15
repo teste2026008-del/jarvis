@@ -55,6 +55,7 @@ _EXCLUIR = (CHAVE_ARQUIVOS, "ler_gravar_excluir")
 EXIGENCIAS: Mapping[str, tuple[str, Any] | None] = types.MappingProxyType(
     {
         "current_time": None,
+        "system_status": None,
         # programas
         "list_open_apps": (CHAVE_APPS, True),
         "open_app": (CHAVE_APPS, True),
@@ -89,6 +90,7 @@ EXIGENCIAS: Mapping[str, tuple[str, Any] | None] = types.MappingProxyType(
 # Nomes que a pessoa ve/ouve (com acento), usados na mensagem de bloqueio.
 NOMES_AMIGAVEIS: Mapping[str, str] = types.MappingProxyType(
     {
+        "system_status": "consultar o estado e o desempenho do computador",
         "list_open_apps": "ver os programas abertos",
         "open_app": "abrir programas",
         "close_app": "fechar programas",
