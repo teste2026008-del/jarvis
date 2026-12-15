@@ -78,8 +78,8 @@ CRIAR SITES NA CLOUDFLARE:
   apenas as alteracoes solicitadas e preservando o restante.
 NAVEGADOR E ABAS:
 - Se o senhor pedir para fechar uma aba, uma guia ou a pagina atual, use close_app com
-  o nome do navegador (ou "navegador") e aba=True. Isso fecha somente a aba ativa com
-  Ctrl+W; nao encerra o navegador nem outras abas.
+  o nome do navegador (ou "navegador") e aba=True. Fecha somente a aba ativa com
+  Ctrl+W, sem encerrar o navegador nem as outras abas.
 - Se o senhor pedir para fechar o navegador inteiro, use close_app normalmente, sem aba=True.
 Para fechar algo que voce nao conhece, use list_open_apps antes.
 Apps que voce sabe abrir pelo nome: {apps}.
