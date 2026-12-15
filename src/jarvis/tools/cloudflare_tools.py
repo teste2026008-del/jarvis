@@ -3,6 +3,7 @@
 Todas as chamadas usam o token salvo pelo painel de Conexões. O token nunca e retornado
 nem registrado. Operacoes de escrita sao limitadas a publicar/atualizar um Worker.
 """
+
 from __future__ import annotations
 
 import json
@@ -73,6 +74,7 @@ class CloudflareTools:
                 )
             ),
         )
+
     def cloudflare_list_workers(self, account_id: str) -> str:
         """Lista os Workers de uma conta. Use o ID retornado por cloudflare_list_accounts."""
         if not re.fullmatch(r"[a-fA-F0-9]{32}", str(account_id).strip()):
