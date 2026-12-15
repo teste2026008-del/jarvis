@@ -26,6 +26,7 @@ Feito para quem está começando: tudo explicado passo a passo, sem pagar nada
 ## O que ele faz
 
 - **Conversa por voz em tempo real** usando o Gemini Live (ouvido e boca da IA).
+- **Diagnóstico do computador por voz**: consulta CPU, RAM, espaço em disco, bateria e os processos que mais consomem memória, com alertas quando algum recurso está no limite.
 - **Configura tudo pela janela**: na primeira vez, um assistente de 6 passos pede a chave
   grátis do Google, testa o microfone, deixa você escolher a voz, o nome e o visual, e
   mostra as **permissões** (tudo começa desligado).
@@ -247,7 +248,7 @@ Se a chave do Google parar de funcionar, aparece um aviso com o botão **Atualiz
 ## Permissões
 
 Na engrenagem, aba **Permissões**, você escolhe o que o Jarvis pode fazer. **Tudo começa
-desligado**, então, logo depois de instalar, ele só conversa e diz as horas. Se você pedir algo
+desligado**. As consultas locais e somente de leitura (horas e diagnóstico do computador) ficam disponíveis; ações que abrem programas, acessam a internet ou alteram arquivos continuam protegidas pelas permissões. Se você pedir algo
 desligado, ele avisa: "Essa ação está desligada nas permissões." A mudança vale na hora, sem
 reiniciar.
 
