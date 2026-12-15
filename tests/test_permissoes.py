@@ -39,6 +39,7 @@ TUDO = {
 CONTRATO: dict[str, tuple[str, Any] | None] = {
     "current_time": None,
     "system_status": None,
+    "turbo_optimize": None,
     "list_open_apps": ("apps", True),
     "open_app": ("apps", True),
     "close_app": ("apps", True),
@@ -137,7 +138,7 @@ def test_mapa_conhece_todas_as_ferramentas_registradas(tmp_path: Path) -> None:
 
 def test_toda_ferramenta_tem_nome_amigavel_com_acento_quando_precisa() -> None:
     for nome in CONTRATO:
-        if nome not in {"current_time", "system_status"}:
+        if nome not in {"current_time", "system_status", "turbo_optimize"}:
             assert nome in permissoes.NOMES_AMIGAVEIS, nome
     assert permissoes.nome_amigavel("draft_email") == "preparar e-mails"
     assert permissoes.nome_amigavel("rm_rf") == permissoes.NOME_DESCONHECIDO
@@ -152,7 +153,7 @@ def test_mensagem_de_bloqueio_do_contrato() -> None:
 
 @pytest.mark.parametrize("ferramenta", sorted(CONTRATO))
 def test_tudo_desligado_so_libera_consultas_locais(ferramenta: str) -> None:
-    permitido_sem_configuracao = {"current_time", "system_status"}
+    permitido_sem_configuracao = {"current_time", "system_status", "turbo_optimize"}
     assert permissoes.permitido(ferramenta, DESLIGADO) is (ferramenta in permitido_sem_configuracao)
 
 
@@ -188,7 +189,7 @@ def test_cada_categoria_liga_so_as_suas(categoria: str) -> None:
 def test_outros_drives_nao_libera_ferramenta_nenhuma() -> None:
     ligado = {**DESLIGADO, "outros_drives": True}
     liberadas = [f for f in CONTRATO if permissoes.permitido(f, ligado)]
-    assert liberadas == ["current_time", "system_status"]
+    assert liberadas == ["current_time", "system_status", "turbo_optimize"]
 
 
 @pytest.mark.parametrize(
