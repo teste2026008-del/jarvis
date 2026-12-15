@@ -187,7 +187,8 @@ def test_cada_categoria_liga_so_as_suas(categoria: str) -> None:
 
 def test_outros_drives_nao_libera_ferramenta_nenhuma() -> None:
     ligado = {**DESLIGADO, "outros_drives": True}
-    assert [f for f in CONTRATO if permissoes.permitido(f, ligado)] == ["current_time", "system_status"]
+    liberadas = [f for f in CONTRATO if permissoes.permitido(f, ligado)]
+    assert liberadas == ["current_time", "system_status"]
 
 
 @pytest.mark.parametrize(
