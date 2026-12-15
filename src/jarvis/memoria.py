@@ -21,6 +21,7 @@ logger = logging.getLogger(__name__)
 DIAS_PADRAO = 30
 DIAS_PERMITIDOS = (1, 7, 15, 30, 60, 90, 180, 365)
 _lock = threading.RLock()
+_limpeza_iniciada = False
 
 
 def pasta_memoria() -> Path:
@@ -110,6 +111,28 @@ def _limpar_expirados() -> int:
         texto = "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in atuais)
         _gravar_atomico(caminho_registros(), texto)
     return removidos
+
+
+
+def iniciar_limpeza_periodica(intervalo_segundos: int = 6 * 60 * 60) -> None:
+    """Limpa vencidos ao iniciar e depois periodicamente enquanto o Jarvis estiver aberto."""
+    global _limpeza_iniciada
+    with _lock:
+        if _limpeza_iniciada:
+            return
+        _limpeza_iniciada = True
+        _limpar_expirados()
+
+    def rotina() -> None:
+        while True:
+            threading.Event().wait(max(300, intervalo_segundos))
+            try:
+                with _lock:
+                    _limpar_expirados()
+            except Exception:  # noqa: BLE001 - limpeza nunca pode derrubar o assistente
+                logger.warning("falha na limpeza periodica da memoria", exc_info=True)
+
+    threading.Thread(target=rotina, name="jarvis-memoria-limpeza", daemon=True).start()
 
 
 def registrar(interlocutor: str, texto: str) -> bool:
