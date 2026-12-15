@@ -31,7 +31,7 @@ logger = logging.getLogger(__name__)
 __all__ = ["ToolRegistry", "confirm_timeout_for"]
 
 # Acoes que esperam o senhor clicar numa janela ganham mais tempo.
-SLOW_TOOLS = frozenset({"delete_to_trash"})
+SLOW_TOOLS = frozenset({"delete_to_trash", "cloudflare_build_and_publish_site"})
 
 # A janela de confirmacao fecha sozinha esta folga ANTES de o Jarvis desistir de esperar.
 # Assim um clique atrasado em "Sim" nunca apaga nada depois que a IA ja ouviu "falhou".
@@ -124,7 +124,7 @@ class ToolRegistry:
         providers: tuple[Any, ...] = (
             SystemTools(),
             self._apps,
-            CloudflareTools(),
+            CloudflareTools(settings),
             WebTools(),
             files,
             OfficeTools(self._guard),
