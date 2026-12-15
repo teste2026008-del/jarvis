@@ -192,7 +192,7 @@ def contexto_recente(max_caracteres: int = 12000) -> str:
         for item in _registros_validos():
             nome = "Usuário" if item["interlocutor"] == "voce" else "Jarvis"
             linhas.append(f"{nome}: {item['texto']}")
-        texto = "\\n".join(linhas)
+        texto = "\n".join(linhas)
         return texto[-limite:]
 
 
