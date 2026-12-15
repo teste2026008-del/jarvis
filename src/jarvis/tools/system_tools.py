@@ -147,4 +147,7 @@ class SystemTools:
             return "\n".join(linhas)
         except (OSError, RuntimeError, ValueError) as exc:
             logger.warning("falha na otimizacao segura: %s", exc)
-            return (\n                "Nao consegui concluir a limpeza temporaria. Nenhuma configuracao do sistema "\n                "foi alterada."\n            )
+            return (
+                "Nao consegui concluir a limpeza temporaria. "
+                "Nenhuma configuracao do sistema foi alterada."
+            )
