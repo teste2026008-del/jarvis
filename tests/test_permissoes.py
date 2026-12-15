@@ -38,6 +38,7 @@ TUDO = {
 # Contrato da rodada 0.9: ferramenta -> o que precisa estar ligado.
 CONTRATO: dict[str, tuple[str, Any] | None] = {
     "current_time": None,
+    "system_status": None,
     "list_open_apps": ("apps", True),
     "open_app": ("apps", True),
     "close_app": ("apps", True),
@@ -136,7 +137,7 @@ def test_mapa_conhece_todas_as_ferramentas_registradas(tmp_path: Path) -> None:
 
 def test_toda_ferramenta_tem_nome_amigavel_com_acento_quando_precisa() -> None:
     for nome in CONTRATO:
-        if nome != "current_time":
+        if nome not in {"current_time", "system_status"}:
             assert nome in permissoes.NOMES_AMIGAVEIS, nome
     assert permissoes.nome_amigavel("draft_email") == "preparar e-mails"
     assert permissoes.nome_amigavel("rm_rf") == permissoes.NOME_DESCONHECIDO
@@ -151,7 +152,7 @@ def test_mensagem_de_bloqueio_do_contrato() -> None:
 
 @pytest.mark.parametrize("ferramenta", sorted(CONTRATO))
 def test_tudo_desligado_so_libera_current_time(ferramenta: str) -> None:
-    assert permissoes.permitido(ferramenta, DESLIGADO) is (ferramenta == "current_time")
+    assert permissoes.permitido(ferramenta, DESLIGADO) is (ferramenta in {"current_time", "system_status"})
 
 
 @pytest.mark.parametrize("ferramenta", sorted(CONTRATO))
