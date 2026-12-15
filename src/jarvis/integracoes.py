@@ -278,14 +278,10 @@ def jarvis_meta_preparar(transport: Any = None) -> dict[str, Any]:
                     return {"ok": False, "mensagem": str(mensagem)}
 
                 api_key = str(dados["api_key"])
-                if not armazenamento.salvar_segredos(
-                    {DISPAROS_API_KEY: api_key}
-                ):
+                if not armazenamento.salvar_segredos({DISPAROS_API_KEY: api_key}):
                     return {
                         "ok": False,
-                        "mensagem": (
-                            "Não consegui guardar a chave privada neste computador."
-                        ),
+                        "mensagem": ("Não consegui guardar a chave privada neste computador."),
                     }
 
             headers = {
@@ -319,8 +315,7 @@ def jarvis_meta_preparar(transport: Any = None) -> dict[str, Any]:
             {
                 "state": session["state"],
                 "app_id": session.get("app_id") or config.get("app_id", ""),
-                "config_id": session.get("config_id")
-                or config.get("config_id", ""),
+                "config_id": session.get("config_id") or config.get("config_id", ""),
                 "graph_version": session.get("graph_version")
                 or config.get("graph_version", "v23.0"),
             }
@@ -333,9 +328,7 @@ def jarvis_meta_preparar(transport: Any = None) -> dict[str, Any]:
     except (httpx.HTTPError, ValueError, TypeError):
         return {
             "ok": False,
-            "mensagem": (
-                "Não consegui falar com o servidor DISPAROS. Tente novamente."
-            ),
+            "mensagem": ("Não consegui falar com o servidor DISPAROS. Tente novamente."),
         }
 
 
@@ -361,9 +354,7 @@ def jarvis_meta_estado(transport: Any = None) -> dict[str, Any]:
             dados = resposta.json()
 
         if not resposta.is_success:
-            mensagem = dados.get("error") or (
-                "Não consegui consultar a conexão WhatsApp."
-            )
+            mensagem = dados.get("error") or ("Não consegui consultar a conexão WhatsApp.")
             return {
                 "ok": False,
                 "conectado": False,
@@ -371,11 +362,7 @@ def jarvis_meta_estado(transport: Any = None) -> dict[str, Any]:
                 "mensagem": str(mensagem),
             }
 
-        numeros = (
-            dados.get("numbers")
-            if isinstance(dados.get("numbers"), list)
-            else []
-        )
+        numeros = dados.get("numbers") if isinstance(dados.get("numbers"), list) else []
         meta = [
             numero
             for numero in numeros
