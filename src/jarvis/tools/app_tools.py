@@ -402,13 +402,14 @@ class AppTools:
         logger.info("atalho aberto: %s", achado.path)
         return f"{achado.name} aberto."
 
-    def close_app(self, nome: str, forcar: bool = False) -> str:
+    def close_app(self, nome: str, forcar: bool = False, aba: bool = False) -> str:
         """Fecha um aplicativo aberto (pelo nome do app ou por uma palavra do titulo da janela).
         Fecha a janela do jeito normal (o app pode perguntar se quer salvar).
 
         Args:
             nome: ex.: "navegador", "calculadora", "firefox", ou parte do titulo da janela.
             forcar: True so se o senhor pedir para fechar a forca (perde o que nao foi salvo).
+            aba: True para fechar somente a aba ativa do navegador, sem fechar a janela.
         """
         if not windows.IS_WINDOWS:
             return ONLY_WINDOWS
@@ -431,6 +432,12 @@ class AppTools:
         if not targets:
             logger.info("close_app: '%s' nao encontrado entre %d janelas", key, len(open_windows))
             return f"Nao achei '{nome}' aberto. Abertos agora: {self.list_open_apps()}"
+        if aba:
+            navegadores = [w for w in targets if w.process.lower() in BROWSERS]
+            if not navegadores:
+                return "Nao encontrei uma janela de navegador para fechar a aba."
+            windows.close_browser_tab(navegadores[0].hwnd)
+            return "Aba atual do navegador fechada."
         processes = sorted({w.process for w in targets}, key=str.lower)
         if forcar and windows.APP_MODERNO in processes:
             forcar = False  # app moderno sem processo conhecido: so da para fechar a janela
