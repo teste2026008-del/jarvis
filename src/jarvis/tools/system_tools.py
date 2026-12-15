@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-import shutil
 from datetime import datetime
 from pathlib import Path
 
@@ -73,7 +72,7 @@ class SystemTools:
                 linhas.append("Aviso: a memoria RAM esta quase cheia.")
             if disco.percent >= 95:
                 linhas.append("Aviso: o armazenamento esta quase cheio.")
-            return "\\n".join(linhas)
+            return "\n".join(linhas)
         except (OSError, RuntimeError, ValueError) as exc:
             logger.warning("nao foi possivel consultar o estado do computador: %s", exc)
             return "Nao consegui consultar todos os dados do computador agora."
