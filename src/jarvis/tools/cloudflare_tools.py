@@ -7,15 +7,15 @@ nem registrado. Operacoes de escrita sao limitadas a publicar/atualizar um Worke
 from __future__ import annotations
 
 import json
+import logging
 import re
 from typing import Any
 
 import httpx
 from dotenv import dotenv_values
 
-from jarvis.config import Settings
-
 from jarvis import armazenamento
+from jarvis.config import Settings
 
 API = "https://api.cloudflare.com/client/v4"
 TIMEOUT = httpx.Timeout(30.0, connect=8.0)
@@ -168,10 +168,10 @@ class CloudflareTools:
             if not rows:
                 return "Nenhuma conta Cloudflare acessivel pelo token conectado."
             if len(rows) > 1:
-                opcoes = "\\n".join(
+                opcoes = "\n".join(
                     f"- {x.get('name', 'Conta')} | ID: {x.get('id')}" for x in rows
                 )
-                return "Encontrei varias contas Cloudflare. Pergunte qual devo usar:\\n" + opcoes
+                return "Encontrei varias contas Cloudflare. Pergunte qual devo usar:\n" + opcoes
             account_id = str(rows[0].get("id", ""))
 
         if not re.fullmatch(r"[a-fA-F0-9]{32}", str(account_id).strip()):
@@ -214,23 +214,23 @@ REQUISITOS OBRIGATORIOS:
                     },
                 )
             if not response.is_success:
-                logger = __import__("logging").getLogger(__name__)
+                logger = logging.getLogger(__name__)
                 logger.warning("Gemini recusou a geracao do site: HTTP %s", response.status_code)
-                return "Nao consegui gerar o site agora. Verifique a chave/cota do Google e tente novamente."
+                return "Não consegui gerar o site agora. Verifique a chave/cota do Google e tente novamente."
             payload = response.json()
             candidates = payload.get("candidates") or []
             parts = (candidates[0].get("content", {}).get("parts", []) if candidates else [])
-            html = "\\n".join(str(p.get("text", "")) for p in parts).strip()
+            html = "\n".join(str(p.get("text", "")) for p in parts).strip()
         except (httpx.HTTPError, ValueError, TypeError):
             return "Falha de conexao ao gerar o site. Tente novamente em instantes."
 
-        html = re.sub(r"^\\s*```(?:html)?\\s*", "", html, flags=re.IGNORECASE)
-        html = re.sub(r"\\s*```\\s*$", "", html)
+        html = re.sub(r"^\s*```(?:html)?\s*", "", html, flags=re.IGNORECASE)
+        html = re.sub(r"\s*```\s*$", "", html)
         if (
             not html
             or len(html.encode("utf-8")) > 1_000_000
-            or not re.search(r"<!doctype\\s+html|<html[\\s>]", html, re.IGNORECASE)
-            or not re.search(r"</html>\\s*$", html, re.IGNORECASE)
+            or not re.search(r"<!doctype\s+html|<html[\s>]", html, re.IGNORECASE)
+            or not re.search(r"</html>\s*$", html, re.IGNORECASE)
         ):
             return "A IA nao entregou um HTML completo e valido. Nenhum site foi publicado."
         return self.cloudflare_publish_site(account_id, nome, html)
