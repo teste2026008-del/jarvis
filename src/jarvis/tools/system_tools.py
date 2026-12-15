@@ -41,10 +41,10 @@ class SystemTools:
                 "Diagnostico do computador:",
                 f"- Processador (CPU): {cpu:.0f}% de uso.",
                 f"- Memoria RAM: {ram.percent:.0f}% em uso "
-                f"({ram.used / (1024 ** 3):.1f} de {ram.total / (1024 ** 3):.1f} GB).",
+                f"({ram.used / (1024**3):.1f} de {ram.total / (1024**3):.1f} GB).",
                 f"- Armazenamento: {disco.percent:.0f}% em uso "
-                f"({disco.free / (1024 ** 3):.1f} GB livres de "
-                f"{disco.total / (1024 ** 3):.1f} GB).",
+                f"({disco.free / (1024**3):.1f} GB livres de "
+                f"{disco.total / (1024**3):.1f} GB).",
             ]
             bateria = psutil.sensors_battery()
             if bateria is None:
@@ -65,7 +65,7 @@ class SystemTools:
             if processos:
                 linhas.append("- Maiores consumidores de RAM:")
                 for bytes_usados, nome in processos[:3]:
-                    linhas.append(f"  • {nome}: {bytes_usados / (1024 ** 2):.0f} MB.")
+                    linhas.append(f"  • {nome}: {bytes_usados / (1024**2):.0f} MB.")
             if cpu >= 90:
                 linhas.append("Aviso: o uso do processador esta muito alto.")
             if ram.percent >= 90:
