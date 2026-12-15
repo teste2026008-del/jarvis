@@ -582,9 +582,7 @@ class ApiJs:
             }
         return {
             "ok": True,
-            "mensagem": (
-                "Página da Meta aberta. Conclua o login e escolha seu número WhatsApp."
-            ),
+            "mensagem": ("Página da Meta aberta. Conclua o login e escolha seu número WhatsApp."),
         }
 
     @_seguro(_falha)
