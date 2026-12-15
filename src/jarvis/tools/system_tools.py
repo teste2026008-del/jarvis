@@ -1,8 +1,11 @@
-"""Ferramentas locais de sistema: data, hora e diagnostico do computador."""
+"""Ferramentas locais de sistema: data, diagnostico e otimizacao segura."""
 
 from __future__ import annotations
 
 import logging
+import os
+import tempfile
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -20,11 +23,14 @@ WEEKDAYS: tuple[str, ...] = (
     "domingo",
 )
 
+TURBO_MIN_AGE_DAYS = 7
+TURBO_MAX_FILES = 5000
+
 
 class SystemTools:
-    """Informacoes locais e somente de leitura sobre o proprio computador."""
+    """Informacoes e manutencao local, limitada a arquivos temporarios antigos."""
 
-    TOOL_NAMES: tuple[str, ...] = ("current_time", "system_status")
+    TOOL_NAMES: tuple[str, ...] = ("current_time", "system_status", "turbo_optimize")
 
     def current_time(self) -> str:
         """Informa a data, o dia da semana e a hora atuais do computador."""
@@ -76,3 +82,66 @@ class SystemTools:
         except (OSError, RuntimeError, ValueError) as exc:
             logger.warning("nao foi possivel consultar o estado do computador: %s", exc)
             return "Nao consegui consultar todos os dados do computador agora."
+
+    def turbo_optimize(self) -> str:
+        """Limpa arquivos temporarios do usuario com mais de sete dias, sem tocar em arquivos pessoais."""
+        try:
+            temporarios = Path(tempfile.gettempdir()).resolve()
+            home = Path.home().resolve()
+            if (
+                not temporarios.is_dir()
+                or temporarios == Path(temporarios.anchor)
+                or temporarios == home
+                or temporarios in home.parents
+            ):
+                return "Nao executei a limpeza: a pasta temporaria nao passou na verificacao de seguranca."
+
+            limite = time.time() - TURBO_MIN_AGE_DAYS * 24 * 60 * 60
+            removidos = 0
+            bytes_liberados = 0
+            ignorados = 0
+
+            # Nao segue links simbolicos, nao remove pastas e nunca toca em arquivos recentes.
+            for raiz, diretorios, arquivos in os.walk(temporarios, topdown=True, followlinks=False):
+                diretorios[:] = [
+                    nome
+                    for nome in diretorios
+                    if not (Path(raiz) / nome).is_symlink()
+                ]
+                for nome in arquivos:
+                    if removidos + ignorados >= TURBO_MAX_FILES:
+                        break
+                    caminho = Path(raiz) / nome
+                    try:
+                        if caminho.is_symlink() or not caminho.is_file():
+                            ignorados += 1
+                            continue
+                        info = caminho.stat(follow_symlinks=False)
+                        if info.st_mtime >= limite:
+                            continue
+                        tamanho = info.st_size
+                        caminho.unlink()
+                        removidos += 1
+                        bytes_liberados += tamanho
+                    except (OSError, PermissionError):
+                        ignorados += 1
+                if removidos + ignorados >= TURBO_MAX_FILES:
+                    break
+
+            megabytes = bytes_liberados / (1024 * 1024)
+            gigabytes = bytes_liberados / (1024**3)
+            espaco = f"{gigabytes:.2f} GB" if gigabytes >= 1 else f"{megabytes:.1f} MB"
+            linhas = [
+                "Turbo Inteligente concluido.",
+                f"- Arquivos temporarios antigos removidos: {removidos}.",
+                f"- Espaco liberado: {espaco}.",
+                f"- Itens ignorados ou bloqueados pelo sistema: {ignorados}.",
+                "- Arquivos pessoais, downloads, documentos e programas foram preservados.",
+                "- Nenhum programa foi fechado e nenhuma configuracao do Windows foi alterada.",
+            ]
+            if removidos + ignorados >= TURBO_MAX_FILES:
+                linhas.append("- Limite de seguranca atingido; execute novamente para continuar.")
+            return "\n".join(linhas)
+        except (OSError, RuntimeError, ValueError) as exc:
+            logger.warning("falha na otimizacao segura: %s", exc)
+            return "Nao consegui concluir a limpeza temporaria. Nenhuma configuracao do sistema foi alterada."
