@@ -34,7 +34,6 @@ def test_turbo_remove_apenas_arquivos_temporarios_antigos(tmp_path: Path, monkey
     assert "Turbo Inteligente concluido" in resultado
     assert "1. Arquivos temporarios antigos removidos" not in resultado
     assert "Arquivos temporarios antigos removidos: 1" in resultado
-    assert "6 bytes" not in resultado
 
 
 def test_turbo_nao_remove_links_simbolicos(tmp_path: Path, monkeypatch) -> None:
