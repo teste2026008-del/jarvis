@@ -39,7 +39,11 @@ def caminho_config() -> Path:
 def _ler_config() -> dict[str, Any]:
     try:
         dados = json.loads(caminho_config().read_text(encoding="utf-8"))
-        if isinstance(dados, dict) and dados.get("dias") in DIAS_PERMITIDOS:
+        if (
+            isinstance(dados, dict)
+            and not isinstance(dados.get("dias"), bool)
+            and dados.get("dias") in DIAS_PERMITIDOS
+        ):
             return dados
     except (OSError, ValueError, TypeError):
         pass
