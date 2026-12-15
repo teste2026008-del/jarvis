@@ -576,8 +576,16 @@ class ApiJs:
             return resultado
         url = resultado.get("url", "")
         if not url or not self._abrir_url(url):
-            return {"ok": False, "mensagem": "Não consegui abrir a página segura da Meta no navegador."}
-        return {"ok": True, "mensagem": "Página da Meta aberta. Conclua o login e escolha seu número WhatsApp."}
+            return {
+                "ok": False,
+                "mensagem": "Não consegui abrir a página segura da Meta no navegador.",
+            }
+        return {
+            "ok": True,
+            "mensagem": (
+                "Página da Meta aberta. Conclua o login e escolha seu número WhatsApp."
+            ),
+        }
 
     @_seguro(_falha)
     def jarvis_whatsapp_estado(self) -> dict[str, Any]:
