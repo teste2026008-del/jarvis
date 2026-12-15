@@ -548,6 +548,9 @@ def test_metodos_novos_estao_na_lista_fechada() -> None:
         "integracao_desconectar",
         "github_login_iniciar",
         "github_login_concluir",
+        "memoria_estado",
+        "memoria_configurar",
+        "memoria_apagar",
     }
     assert list(METODOS_PUBLICOS) == sorted(METODOS_PUBLICOS)
 
@@ -647,9 +650,10 @@ HTML = (Path(__file__).resolve().parents[1] / "src" / "jarvis" / "ui" / "orb.htm
 
 def test_aba_permissoes_entre_geral_e_chave() -> None:
     abas = re.findall(r'role="tab"[^>]*data-aba="([a-z]+)"', HTML)
-    assert abas == ["geral", "conexoes", "permissoes", "chave", "elevenlabs", "sobre"]
+    assert abas == ["geral", "conexoes", "permissoes", "memoria", "chave", "elevenlabs", "sobre"]
     assert ">Permissões</button>" in HTML
     assert 'id="cfg-painel-permissoes" role="tabpanel"' in HTML
+    assert 'id="cfg-painel-memoria" role="tabpanel"' in HTML
 
 
 def test_passo_permissoes_antes_do_ultimo() -> None:
