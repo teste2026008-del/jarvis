@@ -366,7 +366,11 @@ def jarvis_meta_estado(transport: Any = None) -> dict[str, Any]:
         meta = [
             numero
             for numero in numeros
-            if isinstance(numero, dict) and numero.get("provider") == "meta"
+            if (
+                isinstance(numero, dict)
+                and numero.get("provider") == "meta"
+                and int(numero.get("active") or 0) == 1
+            )
         ]
         return {"ok": True, "conectado": bool(meta), "numeros": meta}
     except (httpx.HTTPError, ValueError, TypeError):
