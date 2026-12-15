@@ -99,7 +99,7 @@ def _limpar_expirados() -> int:
         try:
             data = datetime.fromisoformat(item["data"])
             if data.tzinfo is None:
-                data = data.replace(tzinfo=timezone.utc)
+                data = data.replace(tzinfo=UTC)
         except (ValueError, TypeError):
             removidos += 1
             continue
@@ -143,7 +143,7 @@ def registrar(interlocutor: str, texto: str) -> bool:
     if not limpo:
         return False
     item = {
-        "data": datetime.now(timezone.utc).isoformat(),
+        "data": datetime.now(UTC).isoformat(),
         "interlocutor": interlocutor,
         "texto": limpo[:12000],
     }
