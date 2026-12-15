@@ -177,6 +177,7 @@ class OrbWindow:
                 "(ou use jarvis --modo voz)."
             ) from error
         self._webview = webview
+        memoria.iniciar_limpeza_periodica()
         self._ready = threading.Event()
         self._lock = threading.Lock()
         self._state: State = "idle"
