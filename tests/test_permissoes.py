@@ -151,8 +151,9 @@ def test_mensagem_de_bloqueio_do_contrato() -> None:
 
 
 @pytest.mark.parametrize("ferramenta", sorted(CONTRATO))
-def test_tudo_desligado_so_libera_current_time(ferramenta: str) -> None:
-    assert permissoes.permitido(ferramenta, DESLIGADO) is (ferramenta in {"current_time", "system_status"})
+def test_tudo_desligado_so_libera_consultas_locais(ferramenta: str) -> None:
+    permitido_sem_configuracao = {"current_time", "system_status"}
+    assert permissoes.permitido(ferramenta, DESLIGADO) is (ferramenta in permitido_sem_configuracao)
 
 
 @pytest.mark.parametrize("ferramenta", sorted(CONTRATO))
