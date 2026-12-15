@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from jarvis import memoria
@@ -37,7 +37,7 @@ def test_configurar_prazo_e_validado(monkeypatch, tmp_path):
 def test_limpeza_automatica_remove_registros_antigos(monkeypatch, tmp_path):
     _paths(monkeypatch, tmp_path)
     memoria.configurar(7)
-    antigos = {"data": (datetime.now(timezone.utc) - timedelta(days=8)).isoformat(),
+    antigos = {"data": (datetime.now(UTC) - timedelta(days=8)).isoformat(),
                "interlocutor": "voce", "texto": "antigo"}
     recentes = {"data": datetime.now(timezone.utc).isoformat(),
                 "interlocutor": "jarvis", "texto": "recente"}
