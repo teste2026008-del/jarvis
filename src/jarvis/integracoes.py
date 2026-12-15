@@ -152,3 +152,58 @@ def desconectar(servico: str) -> dict[str, Any]:
     if not armazenamento.salvar_segredos(alteracoes):
         return {"ok": False, "mensagem": "Não consegui remover a credencial salva."}
     return {"ok": True, "mensagem": f"{item['nome']} desconectado."}
+
+
+GITHUB_OAUTH_CLIENT_ID = "Iv23liqkao2bAXxNucHY"
+_GITHUB_DEVICE: dict[str, str] = {}
+
+
+def github_iniciar_login(transport: Any = None) -> dict[str, Any]:
+    """Inicia o Device Flow oficial do GitHub."""
+    try:
+        with httpx.Client(timeout=TIMEOUT, transport=transport) as client:
+            r = client.post("https://github.com/login/device/code",
+                data={"client_id": GITHUB_OAUTH_CLIENT_ID, "scope": "repo"},
+                headers={"Accept": "application/json"})
+            d = r.json()
+        if not r.is_success or not d.get("device_code") or not d.get("user_code"):
+            return {"ok": False, "mensagem": "O GitHub não iniciou a autorização. Confira se o Device Flow está ativado no aplicativo OAuth."}
+        _GITHUB_DEVICE.clear()
+        _GITHUB_DEVICE.update(device_code=str(d["device_code"]),
+            interval=str(max(5, int(d.get("interval", 5)))))
+        return {"ok": True, "codigo": str(d["user_code"]),
+            "verificacao": str(d.get("verification_uri", "https://github.com/login/device")),
+            "intervalo": int(_GITHUB_DEVICE["interval"]),
+            "expira_em": max(60, int(d.get("expires_in", 900)))}
+    except (httpx.HTTPError, ValueError, TypeError):
+        return {"ok": False, "mensagem": "Não consegui iniciar o login do GitHub."}
+
+
+def github_concluir_login(transport: Any = None) -> dict[str, Any]:
+    """Consulta a autorização pendente e salva o token somente após validá-lo."""
+    device = _GITHUB_DEVICE.get("device_code", "")
+    if not device:
+        return {"ok": False, "mensagem": "Inicie o login do GitHub novamente."}
+    try:
+        with httpx.Client(timeout=TIMEOUT, transport=transport) as client:
+            r = client.post("https://github.com/login/oauth/access_token",
+                data={"client_id": GITHUB_OAUTH_CLIENT_ID, "device_code": device,
+                    "grant_type": "urn:ietf:params:oauth:grant-type:device_code"},
+                headers={"Accept": "application/json"})
+            d = r.json()
+        erro = d.get("error")
+        if erro in {"authorization_pending", "slow_down"}:
+            return {"ok": True, "pendente": True,
+                "intervalo": int(_GITHUB_DEVICE.get("interval", "5")) + (5 if erro == "slow_down" else 0),
+                "mensagem": "Aguardando você autorizar no GitHub…"}
+        if erro:
+            _GITHUB_DEVICE.clear()
+            return {"ok": False, "mensagem": "A autorização expirou ou foi cancelada. Tente novamente."}
+        token = str(d.get("access_token", ""))
+        if not token:
+            return {"ok": False, "mensagem": "O GitHub não retornou uma autorização válida."}
+        resultado = conectar("github", token, transport=transport)
+        _GITHUB_DEVICE.clear()
+        return {**resultado, "pendente": False}
+    except (httpx.HTTPError, ValueError, TypeError):
+        return {"ok": False, "mensagem": "Falha ao concluir o login do GitHub."}
