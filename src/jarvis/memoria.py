@@ -4,6 +4,7 @@ As conversas ficam em %APPDATA%/Jarvis/memoria/conversas.jsonl. Cada registro te
 data, interlocutor e texto. A retencao e configuravel e a limpeza ocorre na leitura e
 a cada nova fala. Nenhuma credencial e armazenada aqui.
 """
+
 from __future__ import annotations
 
 import json
@@ -118,7 +119,6 @@ def _limpar_expirados() -> int:
         texto = "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in atuais)
         _gravar_atomico(caminho_registros(), texto)
     return removidos
-
 
 
 def iniciar_limpeza_periodica(intervalo_segundos: int = 6 * 60 * 60) -> None:
