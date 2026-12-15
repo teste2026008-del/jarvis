@@ -168,9 +168,7 @@ class CloudflareTools:
             if not rows:
                 return "Nenhuma conta Cloudflare acessivel pelo token conectado."
             if len(rows) > 1:
-                opcoes = "\n".join(
-                    f"- {x.get('name', 'Conta')} | ID: {x.get('id')}" for x in rows
-                )
+                opcoes = "\n".join(f"- {x.get('name', 'Conta')} | ID: {x.get('id')}" for x in rows)
                 return "Encontrei varias contas Cloudflare. Pergunte qual devo usar:\n" + opcoes
             account_id = str(rows[0].get("id", ""))
 
@@ -222,7 +220,7 @@ REQUISITOS OBRIGATORIOS:
                 )
             payload = response.json()
             candidates = payload.get("candidates") or []
-            parts = (candidates[0].get("content", {}).get("parts", []) if candidates else [])
+            parts = candidates[0].get("content", {}).get("parts", []) if candidates else []
             html = "\n".join(str(p.get("text", "")) for p in parts).strip()
         except (httpx.HTTPError, ValueError, TypeError):
             return "Falha de conexao ao gerar o site. Tente novamente em instantes."
