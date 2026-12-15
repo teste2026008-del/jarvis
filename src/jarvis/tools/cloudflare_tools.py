@@ -63,10 +63,16 @@ class CloudflareTools:
     def cloudflare_list_accounts(self) -> str:
         """Lista as contas Cloudflare acessiveis pelo token conectado."""
         result = self._request("GET", "/accounts", params={"per_page": 50})
-        return self._format(result, lambda rows: "Contas Cloudflare:\n" + (
-            "\n".join(f"- {x.get('name')} (ID: {x.get('id')})" for x in rows) or "Nenhuma conta."
-        ))
-
+        return self._format(
+            result,
+            lambda rows: (
+                "Contas Cloudflare:\n"
+                + (
+                    "\n".join(f"- {x.get('name')} (ID: {x.get('id')})" for x in rows)
+                    or "Nenhuma conta."
+                )
+            ),
+        )
     def cloudflare_list_workers(self, account_id: str) -> str:
         """Lista os Workers de uma conta. Use o ID retornado por cloudflare_list_accounts."""
         if not re.fullmatch(r"[a-fA-F0-9]{32}", str(account_id).strip()):
