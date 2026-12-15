@@ -46,7 +46,10 @@ class CloudflareTools:
             if not response.is_success or data.get("success") is False:
                 errors = data.get("errors") or []
                 detail = "; ".join(str(x.get("message", "erro da API")) for x in errors[:2])
-                return { "ok": False, "mensagem": detail or f"Cloudflare respondeu HTTP {response.status_code}." }
+                return {
+                    "ok": False,
+                    "mensagem": detail or f"Cloudflare HTTP {response.status_code}.",
+                }
             return {"ok": True, "dados": data.get("result", data)}
         except httpx.HTTPError:
             return {"ok": False, "mensagem": "Falha de acesso a API Cloudflare."}
