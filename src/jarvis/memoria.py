@@ -158,6 +158,7 @@ def registrar(interlocutor: str, texto: str) -> bool:
         _limpar_expirados()
         arquivo = caminho_registros()
         try:
+            arquivo.parent.mkdir(parents=True, exist_ok=True)
             with arquivo.open("a", encoding="utf-8", newline="\n") as saida:
                 saida.write(json.dumps(item, ensure_ascii=False) + "\n")
             return True
