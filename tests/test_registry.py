@@ -24,6 +24,7 @@ EXPECTED_NAMES = [
     "cloudflare_list_pages_projects",
     "cloudflare_publish_site",
     "cloudflare_create_pages_project",
+    "cloudflare_build_and_publish_site",
     # web
     "open_website",
     "web_search",
