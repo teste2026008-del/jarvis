@@ -21,7 +21,11 @@ def test_diagnostico_retorna_cpu_ram_disco_e_bateria(monkeypatch) -> None:
         "disk_usage",
         lambda path: SimpleNamespace(percent=61.0, free=100 * 1024**3, total=256 * 1024**3),
     )
-    monkeypatch.setattr(psutil, "sensors_battery", lambda: SimpleNamespace(percent=84, power_plugged=True))
+    monkeypatch.setattr(
+        psutil,
+        "sensors_battery",
+        lambda: SimpleNamespace(percent=84, power_plugged=True),
+    )
     monkeypatch.setattr(psutil, "process_iter", lambda attrs: [])
     resultado = SystemTools().system_status()
     assert "CPU): 37%" in resultado
