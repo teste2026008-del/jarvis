@@ -60,7 +60,6 @@ def test_apagar_tudo_nao_apaga_configuracao(monkeypatch, tmp_path):
     assert memoria.estado()["dias"] == 15
 
 
-
 def test_contexto_recente_retorna_falas_em_ordem_e_respeita_limite(monkeypatch, tmp_path):
     _paths(monkeypatch, tmp_path)
     memoria.registrar("voce", "Lembre que meu projeto se chama Nexus")
