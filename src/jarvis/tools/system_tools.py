@@ -84,7 +84,7 @@ class SystemTools:
             return "Nao consegui consultar todos os dados do computador agora."
 
     def turbo_optimize(self) -> str:
-        """Limpa arquivos temporarios do usuario com mais de sete dias, sem tocar em arquivos pessoais."""
+        """Limpa temporarios antigos sem tocar em arquivos pessoais."""
         try:
             temporarios = Path(tempfile.gettempdir()).resolve()
             home = Path.home().resolve()
@@ -94,7 +94,7 @@ class SystemTools:
                 or temporarios == home
                 or temporarios in home.parents
             ):
-                return "Nao executei a limpeza: a pasta temporaria nao passou na verificacao de seguranca."
+                return (\n                    "Nao executei a limpeza: a pasta temporaria nao passou na verificacao de "\n                    "seguranca."\n                )
 
             limite = time.time() - TURBO_MIN_AGE_DAYS * 24 * 60 * 60
             removidos = 0
@@ -144,4 +144,4 @@ class SystemTools:
             return "\n".join(linhas)
         except (OSError, RuntimeError, ValueError) as exc:
             logger.warning("falha na otimizacao segura: %s", exc)
-            return "Nao consegui concluir a limpeza temporaria. Nenhuma configuracao do sistema foi alterada."
+            return (\n                "Nao consegui concluir a limpeza temporaria. Nenhuma configuracao do sistema "\n                "foi alterada."\n            )
