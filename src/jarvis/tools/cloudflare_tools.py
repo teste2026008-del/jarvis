@@ -72,20 +72,32 @@ class CloudflareTools:
         if not re.fullmatch(r"[a-fA-F0-9]{32}", str(account_id).strip()):
             return "ID da conta invalido. Liste as contas e copie o ID."
         result = self._request("GET", f"/accounts/{account_id}/workers/scripts")
-        return self._format(result, lambda rows: "Workers publicados:\n" + (
-            "\n".join(f"- {x.get('id') or x.get('script')}" for x in rows)
-            or "Nenhum Worker encontrado."
-        ))
+        return self._format(
+            result,
+            lambda rows: (
+                "Workers publicados:\n"
+                + (
+                    "\n".join(f"- {x.get('id') or x.get('script')}" for x in rows)
+                    or "Nenhum Worker encontrado."
+                )
+            ),
+        )
 
     def cloudflare_list_pages_projects(self, account_id: str) -> str:
         """Lista projetos Cloudflare Pages da conta informada."""
         if not re.fullmatch(r"[a-fA-F0-9]{32}", str(account_id).strip()):
             return "ID da conta invalido. Liste as contas e copie o ID."
         result = self._request("GET", f"/accounts/{account_id}/pages/projects")
-        return self._format(result, lambda rows: "Projetos Pages:\n" + (
-            "\n".join(f"- {x.get('name')} ({x.get('subdomain', '')})" for x in rows)
-            or "Nenhum projeto Pages encontrado."
-        ))
+        return self._format(
+            result,
+            lambda rows: (
+                "Projetos Pages:\n"
+                + (
+                    "\n".join(f"- {x.get('name')} ({x.get('subdomain', '')})" for x in rows)
+                    or "Nenhum projeto Pages encontrado."
+                )
+            ),
+        )
 
     def cloudflare_publish_site(self, account_id: str, nome: str, html: str) -> str:
         """Publica ou atualiza um site HTML como Worker."""
@@ -103,7 +115,8 @@ class CloudflareTools:
         )
         metadata = {"main_module": "index.js", "compatibility_date": "2026-12-15"}
         result = self._request(
-            "PUT", f"/accounts/{account_id}/workers/scripts/{nome}",
+            "PUT",
+            f"/accounts/{account_id}/workers/scripts/{nome}",
             files={
                 "metadata": (None, __import__("json").dumps(metadata), "application/json"),
                 "index.js": ("index.js", script.encode("utf-8"), "application/javascript+module"),
@@ -130,10 +143,8 @@ class CloudflareTools:
         if not re.fullmatch(r"[A-Za-z0-9._/-]{1,100}", str(production_branch)):
             return "Nome de branch invalido."
         result = self._request(
-            "POST", f"/accounts/{account_id}/pages/projects",
+            "POST",
+            f"/accounts/{account_id}/pages/projects",
             json={"name": nome, "production_branch": production_branch},
         )
-        return self._format(
-            result,
-            lambda data: f"Projeto Pages criado: {data.get('name', nome)}."
-        )
+        return self._format(result, lambda data: f"Projeto Pages criado: {data.get('name', nome)}.")
