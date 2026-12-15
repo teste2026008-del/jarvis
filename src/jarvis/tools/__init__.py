@@ -172,6 +172,8 @@ class ToolRegistry:
             name: nome da ferramenta.
             settings: configuracoes com ``tool_timeout_s`` e ``delete_timeout_s``.
         """
+        if name == "cloudflare_build_and_publish_site":
+            return max(settings.delete_timeout_s, 180.0)
         return settings.delete_timeout_s if name in SLOW_TOOLS else settings.tool_timeout_s
 
     @property
