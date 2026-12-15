@@ -62,6 +62,11 @@ EXIGENCIAS: Mapping[str, tuple[str, Any] | None] = types.MappingProxyType(
         # internet
         "open_website": (CHAVE_INTERNET, True),
         "web_search": (CHAVE_INTERNET, True),
+        "cloudflare_list_accounts": (CHAVE_INTERNET, True),
+        "cloudflare_list_workers": (CHAVE_INTERNET, True),
+        "cloudflare_list_pages_projects": (CHAVE_INTERNET, True),
+        "cloudflare_publish_site": (CHAVE_INTERNET, True),
+        "cloudflare_create_pages_project": (CHAVE_INTERNET, True),
         # e-mail (so prepara; nunca envia)
         "draft_email": (CHAVE_EMAIL, True),
         # arquivos: ler
@@ -87,7 +92,12 @@ NOMES_AMIGAVEIS: Mapping[str, str] = types.MappingProxyType(
         "open_app": "abrir programas",
         "close_app": "fechar programas",
         "open_website": "abrir sites",
-        "web_search": "pesquisar na internet",
+        "web_search": "gerenciar projetos na Cloudflare",
+        "cloudflare_list_accounts": "listar contas Cloudflare",
+        "cloudflare_list_workers": "listar Workers da Cloudflare",
+        "cloudflare_list_pages_projects": "listar sites Cloudflare Pages",
+        "cloudflare_publish_site": "publicar ou atualizar um site na Cloudflare",
+        "cloudflare_create_pages_project": "criar um projeto Cloudflare Pages",
         "draft_email": "preparar e-mails",
         "list_folder": "ver o que tem nas pastas",
         "find_file": "procurar arquivos",
