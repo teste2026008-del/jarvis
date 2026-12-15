@@ -46,10 +46,10 @@ class CloudflareTools:
             if not response.is_success or data.get("success") is False:
                 errors = data.get("errors") or []
                 detail = "; ".join(str(x.get("message", "erro da API")) for x in errors[:2])
-                return {"ok": False, "mensagem": detail or f"Cloudflare respondeu HTTP {response.status_code}."}
+                return { "ok": False, "mensagem": detail or f"Cloudflare respondeu HTTP {response.status_code}." }
             return {"ok": True, "dados": data.get("result", data)}
         except httpx.HTTPError:
-            return {"ok": False, "mensagem": "Nao consegui acessar a API da Cloudflare. Verifique a conexao."}
+            return {"ok": False, "mensagem": "Falha de acesso a API Cloudflare."}
 
     @staticmethod
     def _format(result: dict[str, Any], transform: Any) -> str:
@@ -61,7 +61,7 @@ class CloudflareTools:
         """Lista as contas Cloudflare acessiveis pelo token conectado."""
         result = self._request("GET", "/accounts", params={"per_page": 50})
         return self._format(result, lambda rows: "Contas Cloudflare:\n" + (
-            "\n".join(f"- {x.get('name')} (ID: {x.get('id')})" for x in rows) or "Nenhuma conta encontrada."
+            "\n".join(f"- {x.get('name')} (ID: {x.get('id')})" for x in rows) or "Nenhuma conta."
         ))
 
     def cloudflare_list_workers(self, account_id: str) -> str:
@@ -70,7 +70,7 @@ class CloudflareTools:
             return "ID da conta invalido. Liste as contas e copie o ID."
         result = self._request("GET", f"/accounts/{account_id}/workers/scripts")
         return self._format(result, lambda rows: "Workers publicados:\n" + (
-            "\n".join(f"- {x.get('id') or x.get('script')} (modificado: {x.get('modified_on', '—')})" for x in rows)
+            "\n".join(f"- {x.get('id') or x.get('script')}" for x in rows)
             or "Nenhum Worker encontrado."
         ))
 
@@ -85,7 +85,7 @@ class CloudflareTools:
         ))
 
     def cloudflare_publish_site(self, account_id: str, nome: str, html: str) -> str:
-        """Publica ou atualiza um site HTML como Worker. Informe ID da conta, nome curto e HTML completo."""
+        """Publica ou atualiza um site HTML como Worker."""
         nome = str(nome).strip().lower()
         if not re.fullmatch(r"[a-fA-F0-9]{32}", str(account_id).strip()):
             return "ID da conta invalido. Liste as contas e copie o ID."
@@ -113,10 +113,12 @@ class CloudflareTools:
             host = subdomain["dados"].get("subdomain")
             if host:
                 return f"Site publicado/atualizado: https://{nome}.{host}.workers.dev"
-        return f"Worker {nome} publicado. O endereco workers.dev ainda nao esta ativado nesta conta; ative-o no painel Cloudflare."
+        return f"Worker {nome} publicado. Ative workers.dev no painel se necessario."
 
-    def cloudflare_create_pages_project(self, account_id: str, nome: str, production_branch: str = "main") -> str:
-        """Cria um projeto vazio no Cloudflare Pages. Para publicar conteudo, use cloudflare_publish_site."""
+    def cloudflare_create_pages_project(
+        self, account_id: str, nome: str, production_branch: str = "main"
+    ) -> str:
+        """Cria projeto vazio no Cloudflare Pages."""
         nome = str(nome).strip().lower()
         if not re.fullmatch(r"[a-fA-F0-9]{32}", str(account_id).strip()):
             return "ID da conta invalido. Liste as contas e copie o ID."
@@ -130,5 +132,5 @@ class CloudflareTools:
         )
         return self._format(
             result,
-            lambda data: f"Projeto Pages criado: {data.get('name', nome)}. Subdominio: {data.get('subdomain', 'a configurar')}."
+            lambda data: f"Projeto Pages criado: {data.get('name', nome)}."
         )
