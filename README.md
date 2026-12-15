@@ -26,6 +26,7 @@ Feito para quem está começando: tudo explicado passo a passo, sem pagar nada
 ## O que ele faz
 
 - **Conversa por voz em tempo real** usando o Gemini Live (ouvido e boca da IA).
+- **Turbo Inteligente por voz**: ao pedir para turbinar o PC, remove apenas arquivos temporários do usuário com mais de 7 dias, preservando arquivos recentes, documentos, downloads e programas. Não encerra aplicativos nem altera configurações do Windows.
 - **Diagnóstico do computador por voz**: consulta CPU, RAM, espaço em disco, bateria e os processos que mais consomem memória, com alertas quando algum recurso está no limite.
 - **Configura tudo pela janela**: na primeira vez, um assistente de 6 passos pede a chave
   grátis do Google, testa o microfone, deixa você escolher a voz, o nome e o visual, e
