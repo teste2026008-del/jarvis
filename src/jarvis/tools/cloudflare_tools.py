@@ -5,6 +5,7 @@ nem registrado. Operacoes de escrita sao limitadas a publicar/atualizar um Worke
 """
 from __future__ import annotations
 
+import json
 import re
 from typing import Any
 
@@ -94,7 +95,7 @@ class CloudflareTools:
             return "Envie o HTML completo do site (ate 1 MB)."
         script = (
             "export default { fetch() { return new Response("
-            + repr(html)
+            + json.dumps(html, ensure_ascii=False)
             + ', { headers: { "content-type": "text/html; charset=utf-8" } }); } };'
         )
         metadata = {"main_module": "index.js", "compatibility_date": "2026-12-15"}
@@ -105,9 +106,14 @@ class CloudflareTools:
                 "index.js": ("index.js", script.encode("utf-8"), "application/javascript+module"),
             },
         )
-        def done(data: Any) -> str:
-            return f"Site publicado/atualizado: https://{nome}.{account_id[:8]}.workers.dev. A implantacao foi enviada a Cloudflare."
-        return self._format(result, done)
+        if not result["ok"]:
+            return f"Cloudflare: {result['mensagem']}"
+        subdomain = self._request("GET", f"/accounts/{account_id}/workers/subdomain")
+        if subdomain["ok"] and isinstance(subdomain["dados"], dict):
+            host = subdomain["dados"].get("subdomain")
+            if host:
+                return f"Site publicado/atualizado: https://{nome}.{host}.workers.dev"
+        return f"Worker {nome} publicado. O endereco workers.dev ainda nao esta ativado nesta conta; ative-o no painel Cloudflare."
 
     def cloudflare_create_pages_project(self, account_id: str, nome: str, production_branch: str = "main") -> str:
         """Cria um projeto vazio no Cloudflare Pages. Para publicar conteudo, use cloudflare_publish_site."""
