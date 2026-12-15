@@ -2845,7 +2845,12 @@
       deuCerto(resultado) ? "ok" : "erro",
       mensagemDe(resultado, "Não consegui desconectar o WhatsApp."),
     );
-    if (deuCerto(resultado)) await atualizarEstadoIntegracoes();
+    if (deuCerto(resultado)) {
+      CAMPOS_INTEGRACAO.whatsapp.token.value = "";
+      CAMPOS_INTEGRACAO.whatsapp.extra.value = "";
+      ocultarChave(CAMPOS_INTEGRACAO.whatsapp.token);
+      await atualizarEstadoIntegracoes();
+    }
   }
   $("cfg-whatsapp-meta-conectar").addEventListener("click", conectarWhatsAppMeta);
 
