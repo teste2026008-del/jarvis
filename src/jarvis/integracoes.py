@@ -167,7 +167,7 @@ def github_iniciar_login(transport: Any = None) -> dict[str, Any]:
                 headers={"Accept": "application/json"})
             d = r.json()
         if not r.is_success or not d.get("device_code") or not d.get("user_code"):
-            return {"ok": False, "mensagem": "O GitHub não iniciou a autorização. Confira se o Device Flow está ativado no aplicativo OAuth."}
+            return {\n                "ok": False,\n                "mensagem": (\n                    "O GitHub não iniciou a autorização. Confira se o Device Flow "\n                    "está ativado no aplicativo OAuth."\n                ),\n            }
         _GITHUB_DEVICE.clear()
         _GITHUB_DEVICE.update(device_code=str(d["device_code"]),
             interval=str(max(5, int(d.get("interval", 5)))))
@@ -198,7 +198,7 @@ def github_concluir_login(transport: Any = None) -> dict[str, Any]:
                 "mensagem": "Aguardando você autorizar no GitHub…"}
         if erro:
             _GITHUB_DEVICE.clear()
-            return {"ok": False, "mensagem": "A autorização expirou ou foi cancelada. Tente novamente."}
+            return {\n                "ok": False,\n                "mensagem": "A autorização expirou ou foi cancelada. Tente novamente.",\n            }
         token = str(d.get("access_token", ""))
         if not token:
             return {"ok": False, "mensagem": "O GitHub não retornou uma autorização válida."}
