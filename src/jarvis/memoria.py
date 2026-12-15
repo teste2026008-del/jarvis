@@ -178,7 +178,6 @@ def estado() -> dict[str, Any]:
         }
 
 
-
 def contexto_recente(max_caracteres: int = 12000) -> str:
     """Devolve um trecho recente para continuidade entre sessoes, sem exceder o limite."""
     if isinstance(max_caracteres, bool) or not isinstance(max_caracteres, int):
