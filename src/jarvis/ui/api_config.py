@@ -64,6 +64,8 @@ METODOS_PUBLICOS: tuple[str, ...] = (
     "integracoes_estado",
     "integracao_conectar",
     "integracao_desconectar",
+    "github_login_iniciar",
+    "github_login_concluir",
     "estado_config",
     "microfone_iniciar",
     "microfone_parar",
@@ -550,6 +552,19 @@ class ApiJs:
         if not isinstance(servico, str):
             return {"ok": False, "mensagem": "Integração inválida."}
         return integracoes.desconectar(servico)
+
+    @_seguro(_falha)
+    def github_login_iniciar(self) -> dict[str, Any]:
+        """Inicia login oficial do GitHub pelo navegador."""
+        resultado = integracoes.github_iniciar_login(self._transporte_http)
+        if resultado.get("ok"):
+            self._abrir_url("https://github.com/login/device")
+        return resultado
+
+    @_seguro(_falha)
+    def github_login_concluir(self) -> dict[str, Any]:
+        """Verifica se o usuario autorizou o Device Flow do GitHub."""
+        return integracoes.github_concluir_login(self._transporte_http)
 
     # ------------------------------------------------------------------- links
     @_seguro(lambda: False)
