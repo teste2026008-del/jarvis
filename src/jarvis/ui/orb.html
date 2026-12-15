@@ -2767,7 +2767,7 @@
       selo.textContent = "Conectado";
       selo.classList.add("ligado");
       const resultado = $("cfg-whatsapp-meta-res");
-      if (resultado && !resultado.textContent.trim()) mostrarResultado(resultado, "ok", "WhatsApp conectado ao Jarvis.");
+      if (resultado) mostrarResultado(resultado, "ok", "WhatsApp conectado ao Jarvis.");
     }
   }
   async function conectarIntegracao(servico) {
