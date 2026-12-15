@@ -74,6 +74,7 @@ METODOS_PUBLICOS: tuple[str, ...] = (
     "integracao_desconectar",
     "integracoes_estado",
     "jarvis_whatsapp_conectar",
+    "jarvis_whatsapp_desconectar",
     "jarvis_whatsapp_estado",
     "microfone_iniciar",
     "microfone_parar",
@@ -590,6 +591,17 @@ class ApiJs:
             "ok": True,
             "mensagem": ("Página da Meta aberta. Conclua o login e escolha seu número WhatsApp."),
         }
+
+    @_seguro(_falha)
+    def jarvis_whatsapp_desconectar(self) -> dict[str, Any]:
+        """Desconecta a conta Meta remota e remove a credencial manual, se existir."""
+        resultado = integracoes.jarvis_meta_desconectar(self._transporte_http)
+        if not resultado.get("ok"):
+            return resultado
+        manual = integracoes.desconectar("whatsapp")
+        if not manual.get("ok"):
+            return manual
+        return resultado
 
     @_seguro(_falha)
     def jarvis_whatsapp_estado(self) -> dict[str, Any]:
