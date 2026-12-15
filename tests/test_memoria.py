@@ -37,10 +37,12 @@ def test_configurar_prazo_e_validado(monkeypatch, tmp_path):
 def test_limpeza_automatica_remove_registros_antigos(monkeypatch, tmp_path):
     _paths(monkeypatch, tmp_path)
     memoria.configurar(7)
-    antigos = {"data": (datetime.now(UTC) - timedelta(days=8)).isoformat(),
-               "interlocutor": "voce", "texto": "antigo"}
-    recentes = {"data": datetime.now(UTC).isoformat(),
-                "interlocutor": "jarvis", "texto": "recente"}
+    antigos = {
+        "data": (datetime.now(UTC) - timedelta(days=8)).isoformat(),
+        "interlocutor": "voce",
+        "texto": "antigo",
+    }
+    recentes = {"data": datetime.now(UTC).isoformat(), "interlocutor": "jarvis", "texto": "recente"}
     memoria.caminho_registros().write_text(
         json.dumps(antigos) + "\n" + json.dumps(recentes) + "\n", encoding="utf-8"
     )
