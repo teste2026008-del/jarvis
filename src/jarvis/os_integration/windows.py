@@ -160,6 +160,28 @@ def close_window(hwnd: int) -> None:
     logger.info("WM_CLOSE enviado para hwnd=%s", hwnd)
 
 
+def close_browser_tab(hwnd: int) -> None:
+    """Fecha somente a aba ativa da janela do navegador com Ctrl+W.
+
+    Args:
+        hwnd: identificador da janela principal do navegador.
+    """
+    if not IS_WINDOWS:
+        raise NotImplementedError("close_browser_tab so funciona no Windows")
+    import ctypes
+
+    user32 = ctypes.windll.user32  # type: ignore[attr-defined]
+    if not user32.IsWindow(hwnd):
+        raise OSError("janela do navegador nao existe mais")
+    user32.SetForegroundWindow(hwnd)
+    # Ctrl+W e o atalho nativo para fechar a aba atual nos navegadores comuns.
+    user32.keybd_event(0x11, 0, 0, 0)  # VK_CONTROL down
+    user32.keybd_event(0x57, 0, 0, 0)  # W down
+    user32.keybd_event(0x57, 0, 2, 0)  # W up
+    user32.keybd_event(0x11, 0, 2, 0)  # VK_CONTROL up
+    logger.info("Ctrl+W enviado para a janela do navegador hwnd=%s", hwnd)
+
+
 def kill_process(image_name: str) -> bool:
     """Encerra a forca todos os processos com esse nome (``taskkill /IM x /F``).
 
