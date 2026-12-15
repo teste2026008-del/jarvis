@@ -116,6 +116,7 @@ def test_timeout_for(registry: ToolRegistry, settings: Settings) -> None:
     assert registry.timeout_for("delete_to_trash", settings) == settings.delete_timeout_s
     assert registry.timeout_for("current_time", settings) == settings.tool_timeout_s
     assert registry.timeout_for("open_app", settings) == settings.tool_timeout_s
+    assert registry.timeout_for("cloudflare_build_and_publish_site", settings) >= 180
 
 
 def test_guard_protege_project_root(registry: ToolRegistry, settings: Settings) -> None:
