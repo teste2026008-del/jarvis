@@ -64,6 +64,8 @@ METODOS_PUBLICOS: tuple[str, ...] = (
     "estado_config",
     "github_login_concluir",
     "github_login_iniciar",
+    "jarvis_whatsapp_conectar",
+    "jarvis_whatsapp_estado",
     "integracao_conectar",
     "integracao_desconectar",
     "integracoes_estado",
@@ -565,6 +567,22 @@ class ApiJs:
     def github_login_concluir(self) -> dict[str, Any]:
         """Verifica se o usuario autorizou o Device Flow do GitHub."""
         return integracoes.github_concluir_login(self._transporte_http)
+
+    @_seguro(_falha)
+    def jarvis_whatsapp_conectar(self) -> dict[str, Any]:
+        """Abre o Embedded Signup da Meta sem expor tokens na interface."""
+        resultado = integracoes.jarvis_meta_preparar(self._transporte_http)
+        if not resultado.get("ok"):
+            return resultado
+        url = resultado.get("url", "")
+        if not url or not self._abrir_url(url):
+            return {"ok": False, "mensagem": "Não consegui abrir a página segura da Meta no navegador."}
+        return {"ok": True, "mensagem": "Página da Meta aberta. Conclua o login e escolha seu número WhatsApp."}
+
+    @_seguro(_falha)
+    def jarvis_whatsapp_estado(self) -> dict[str, Any]:
+        """Consulta o estado remoto da conexão Meta sem revelar credenciais."""
+        return integracoes.jarvis_meta_estado(self._transporte_http)
 
     # ------------------------------------------------------------------- links
     @_seguro(lambda: False)
