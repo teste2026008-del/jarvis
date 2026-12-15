@@ -842,6 +842,7 @@
       <button id="cfg-aba-geral" type="button" role="tab" aria-controls="cfg-painel-geral" aria-selected="true" tabindex="0" data-aba="geral">Geral</button>
       <button id="cfg-aba-conexoes" type="button" role="tab" aria-controls="cfg-painel-conexoes" aria-selected="false" tabindex="-1" data-aba="conexoes">Conexões</button>
       <button id="cfg-aba-permissoes" type="button" role="tab" aria-controls="cfg-painel-permissoes" aria-selected="false" tabindex="-1" data-aba="permissoes">Permissões</button>
+      <button id="cfg-aba-memoria" type="button" role="tab" aria-controls="cfg-painel-memoria" aria-selected="false" tabindex="-1" data-aba="memoria">Memória</button>
       <button id="cfg-aba-chave" type="button" role="tab" aria-controls="cfg-painel-chave" aria-selected="false" tabindex="-1" data-aba="chave">Chave do Google</button>
       <button id="cfg-aba-elevenlabs" type="button" role="tab" aria-controls="cfg-painel-elevenlabs" aria-selected="false" tabindex="-1" data-aba="elevenlabs">Voz personalizada (ElevenLabs)</button>
       <button id="cfg-aba-sobre" type="button" role="tab" aria-controls="cfg-painel-sobre" aria-selected="false" tabindex="-1" data-aba="sobre">Sobre</button>
@@ -987,6 +988,34 @@
           </div>
         </div>
         <p id="cfg-el-res" class="resultado" role="status" aria-live="polite"></p>
+      </section>
+
+      <section id="cfg-painel-memoria" role="tabpanel" aria-labelledby="cfg-aba-memoria" tabindex="0" hidden>
+        <h2>Memória de conversas</h2>
+        <p>Guardo separadamente as conversas entre você e o Jarvis neste computador. Essa memória não altera suas configurações nem suas conexões.</p>
+        <div class="resumo">
+          <span>Conversas registradas:</span>
+          <strong id="cfg-memoria-total" class="dado">0 falas</strong>
+        </div>
+        <div class="campo">
+          <label for="cfg-memoria-dias">Apagar automaticamente após</label>
+          <select id="cfg-memoria-dias">
+            <option value="1">1 dia</option>
+            <option value="7">7 dias</option>
+            <option value="15">15 dias</option>
+            <option value="30" selected>30 dias (padrão)</option>
+            <option value="60">60 dias</option>
+            <option value="90">90 dias</option>
+            <option value="180">180 dias</option>
+            <option value="365">1 ano</option>
+          </select>
+        </div>
+        <div class="acoes">
+          <button id="cfg-memoria-salvar" class="botao primario" type="button">Salvar prazo</button>
+          <button id="cfg-memoria-apagar" class="botao perigo" type="button">Apagar toda a memória</button>
+        </div>
+        <p id="cfg-memoria-res" class="resultado" role="status" aria-live="polite"></p>
+        <p class="fraco pequeno">A limpeza automática acontece ao registrar novas falas e ao abrir esta aba. Somente falas suas e respostas do Jarvis são guardadas; avisos internos e credenciais ficam fora da memória.</p>
       </section>
 
       <section id="cfg-painel-sobre" role="tabpanel" aria-labelledby="cfg-aba-sobre" tabindex="0" hidden>
@@ -2708,7 +2737,7 @@
     elRes: $("cfg-el-res"),
     versao: $("cfg-versao"), pastaConfig: $("cfg-pasta-config"), pastaLogs: $("cfg-pasta-logs"), sobreRes: $("cfg-sobre-res"),
   };
-  const ABAS = ["geral", "conexoes", "permissoes", "chave", "elevenlabs", "sobre"];
+  const ABAS = ["geral", "conexoes", "permissoes", "memoria", "chave", "elevenlabs", "sobre"];
   const painel = { aba: "geral", voz: cfgEstado.voz, fonte: cfgEstado.fonte_voz, sujo: false, avisouSujo: false, abridor: null, vozesEl: [] };
   const testeCfg = criarTesteChave(cx.chave, cx.testar, cx.chaveRes, null);
   testeCfg.permitirSalva = () => cfgEstado.tem_chave;
@@ -2872,6 +2901,7 @@
       if (ativa && focar) tab.focus();
     }
     cx.corpo.scrollTop = 0;
+    if (id === "memoria") atualizarPainelMemoria();
   }
   cx.abas.forEach((tab, i) => {
     tab.addEventListener("click", () => selecionarAba(tab.dataset.aba, true));
@@ -2888,6 +2918,42 @@
   });
 
   // Partes so de leitura (podem ser atualizadas sem perder o que a pessoa digitou).
+  async function atualizarPainelMemoria() {
+    const total = $("cfg-memoria-total");
+    const dias = $("cfg-memoria-dias");
+    const resultado = $("cfg-memoria-res");
+    mostrarResultado(resultado, "neutro", "Carregando memória…");
+    const r = await api("memoria_estado");
+    if (!deuCerto(r)) {
+      mostrarResultado(resultado, "erro", mensagemDe(r, "Não consegui carregar a memória."));
+      return;
+    }
+    total.textContent = Number(r.total || 0) + (Number(r.total || 0) === 1 ? " fala" : " falas");
+    dias.value = String(r.dias || 30);
+    mostrarResultado(resultado, null, "");
+  }
+  $("cfg-memoria-salvar").addEventListener("click", async () => {
+    const botao = $("cfg-memoria-salvar");
+    if (ocupado(botao)) return;
+    const restaurar = ocupar(botao, "Salvando…");
+    const r = await api("memoria_configurar", Number($("cfg-memoria-dias").value));
+    restaurar();
+    mostrarResultado($("cfg-memoria-res"), deuCerto(r) ? "ok" : "erro",
+      mensagemDe(r, deuCerto(r) ? "Prazo da memória salvo." : "Não consegui salvar o prazo."));
+    if (deuCerto(r)) await atualizarPainelMemoria();
+  });
+  $("cfg-memoria-apagar").addEventListener("click", async () => {
+    if (!window.confirm("Apagar permanentemente todas as conversas salvas na memória do Jarvis?")) return;
+    const botao = $("cfg-memoria-apagar");
+    if (ocupado(botao)) return;
+    const restaurar = ocupar(botao, "Apagando…");
+    const r = await api("memoria_apagar");
+    restaurar();
+    mostrarResultado($("cfg-memoria-res"), deuCerto(r) ? "ok" : "erro",
+      mensagemDe(r, deuCerto(r) ? "Memória apagada." : "Não consegui apagar a memória."));
+    if (deuCerto(r)) await atualizarPainelMemoria();
+  });
+
   function preencherResumo() {
     const e = cfgEstado;
     $("cfg-chave-projeto").hidden = e.chave_origem !== "projeto";
