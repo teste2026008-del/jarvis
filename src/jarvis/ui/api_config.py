@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 from urllib.parse import urlsplit
 
-from jarvis import __version__, armazenamento, integracoes, verificacao, vozes
+from jarvis import __version__, armazenamento, integracoes, memoria, verificacao, vozes
 from jarvis.config import Settings
 from jarvis.logging_setup import registrar_segredos
 from jarvis.microfone import MSG_EM_USO, TesteMicrofone, tocar_pcm
@@ -73,6 +73,9 @@ METODOS_PUBLICOS: tuple[str, ...] = (
     "integracao_conectar",
     "integracao_desconectar",
     "integracoes_estado",
+    "memoria_apagar",
+    "memoria_configurar",
+    "memoria_estado",
     "jarvis_whatsapp_conectar",
     "jarvis_whatsapp_desconectar",
     "jarvis_whatsapp_estado",
@@ -537,6 +540,22 @@ class ApiJs:
             "mensagem": "Voltei para a voz do Google. A chave do ElevenLabs continua no .env "
             "do projeto: para religar, escolha a voz do ElevenLabs em Geral.",
         }
+
+    # ---------------------------------------------------------------- memoria
+    @_seguro(lambda: {"ok": False, "mensagem": MSG_ERRO})
+    def memoria_estado(self) -> dict[str, Any]:
+        """Retencao e quantidade de falas guardadas localmente."""
+        return memoria.estado()
+
+    @_seguro(_falha)
+    def memoria_configurar(self, dias: object) -> dict[str, Any]:
+        """Define por quantos dias as conversas ficam guardadas."""
+        return memoria.configurar(dias)
+
+    @_seguro(_falha)
+    def memoria_apagar(self) -> dict[str, Any]:
+        """Apaga todas as conversas sem tocar nas preferencias ou credenciais."""
+        return memoria.apagar_tudo()
 
     # ------------------------------------------------------------- integracoes
     @_seguro(lambda: {})
