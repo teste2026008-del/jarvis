@@ -893,9 +893,8 @@
         </div>
         <div class="integracao-card">
           <div class="integracao-topo"><h2>GitHub</h2><span id="cfg-github-estado" class="estado-integracao">Desconectado</span></div>
-          <p class="fraco pequeno">Conecte um Personal Access Token para identificar sua conta e permitir acesso aos repositórios conforme as permissões do token.</p>
-          <div class="campo"><label for="cfg-github-token">Personal Access Token</label><input id="cfg-github-token" class="chave" type="password" autocomplete="off" spellcheck="false" placeholder="Cole seu token do GitHub"></div>
-          <div class="acoes"><button id="cfg-github-conectar" class="botao primario" type="button">Testar e conectar</button><button id="cfg-github-desconectar" class="botao perigo" type="button">Desconectar</button><button class="botao mostrar" type="button" data-alvo="cfg-github-token" aria-pressed="false">Mostrar token</button></div>
+          <p class="fraco pequeno">Entre com sua conta GitHub pelo navegador. Não precisa copiar token nem senha.</p>
+          <div class="acoes"><button id="cfg-github-conectar" class="botao primario" type="button">Conectar com GitHub</button><button id="cfg-github-desconectar" class="botao perigo" type="button">Desconectar</button></div>
           <p id="cfg-github-res" class="resultado" role="status" aria-live="polite"></p>
         </div>
         <p class="nota">Os tokens são guardados apenas neste computador. O Jarvis nunca mostra o valor salvo. Para receber mensagens do WhatsApp automaticamente também será necessário configurar um webhook público na Meta.</p>
@@ -2715,7 +2714,7 @@
   const CAMPOS_INTEGRACAO = {
     whatsapp: { token: $("cfg-whatsapp-token"), extra: $("cfg-whatsapp-id") },
     cloudflare: { token: $("cfg-cloudflare-token"), extra: null },
-    github: { token: $("cfg-github-token"), extra: null },
+    github: { token: null, extra: null },
   };
   function renderizarIntegracoes(estado) {
     for (const servico of SERVICOS_INTEGRACAO) {
@@ -2758,8 +2757,40 @@
       await atualizarEstadoIntegracoes();
     }
   }
+  async function iniciarLoginGithub() {
+    const botao = $("cfg-github-conectar");
+    const resultado = $("cfg-github-res");
+    if (ocupado(botao)) return;
+    const restaurar = ocupar(botao, "Abrindo GitHub…");
+    mostrarResultado(resultado, "neutro", "Preparando autorização segura…");
+    let inicio = await api("github_login_iniciar");
+    if (!deuCerto(inicio)) {
+      restaurar();
+      mostrarResultado(resultado, "erro", mensagemDe(inicio, "Não consegui abrir o GitHub."));
+      return;
+    }
+    mostrarResultado(resultado, "neutro", "No navegador, entre no GitHub e informe este código: " + inicio.codigo);
+    let intervalo = Math.max(5, Number(inicio.intervalo) || 5) * 1000;
+    const limite = Date.now() + Math.max(60, Number(inicio.expira_em) || 900) * 1000;
+    while (Date.now() < limite) {
+      await new Promise(resolve => setTimeout(resolve, intervalo));
+      const r = await api("github_login_concluir");
+      if (r && r.pendente === true) {
+        if (r.intervalo) intervalo = Math.max(intervalo, Number(r.intervalo) * 1000);
+        continue;
+      }
+      restaurar();
+      mostrarResultado(resultado, deuCerto(r) ? "ok" : "erro",
+        mensagemDe(r, deuCerto(r) ? "GitHub conectado." : "Não foi possível concluir a autorização."));
+      if (deuCerto(r)) await atualizarEstadoIntegracoes();
+      return;
+    }
+    restaurar();
+    mostrarResultado(resultado, "erro", "O código expirou. Clique em Conectar com GitHub para tentar novamente.");
+  }
   for (const servico of SERVICOS_INTEGRACAO) {
-    $("cfg-" + servico + "-conectar").addEventListener("click", () => conectarIntegracao(servico));
+    $("cfg-" + servico + "-conectar").addEventListener("click",
+      () => servico === "github" ? iniciarLoginGithub() : conectarIntegracao(servico));
     $("cfg-" + servico + "-desconectar").addEventListener("click", () => desconectarIntegracao(servico));
   }
 
