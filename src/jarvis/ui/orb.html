@@ -2721,33 +2721,7 @@
     github: { token: null, extra: null },
   };
   function renderizarIntegracoes(estado) {
-    async function conectarWhatsAppMeta() {
-    const botao = $("cfg-whatsapp-meta-conectar");
-    const resultado = $("cfg-whatsapp-meta-res");
-    if (ocupado(botao)) return;
-    const restaurar = ocupar(botao, "Preparando…");
-    mostrarResultado(resultado, "neutro", "Ativando a conexão segura…");
-    const inicio = await api("jarvis_whatsapp_conectar");
-    if (!deuCerto(inicio)) { restaurar(); mostrarResultado(resultado, "erro", mensagemDe(inicio, "Não consegui iniciar a conexão com a Meta.")); return; }
-    mostrarResultado(resultado, "neutro", "Conclua o login da Meta no navegador. Estou aguardando a conexão…");
-    const limite = Date.now() + 300000;
-    while (Date.now() < limite) {
-      await new Promise(resolve => setTimeout(resolve, 4000));
-      const estado = await api("jarvis_whatsapp_estado");
-      if (estado && estado.conectado) {
-        restaurar();
-        const total = Array.isArray(estado.numeros) ? estado.numeros.length : 1;
-        mostrarResultado(resultado, "ok", total + (total === 1 ? " número WhatsApp conectado ao Jarvis." : " números WhatsApp conectados ao Jarvis."));
-        const selo = $("cfg-whatsapp-estado"); selo.textContent = "Conectado"; selo.classList.add("ligado");
-        await atualizarEstadoIntegracoes(); selo.textContent = "Conectado"; selo.classList.add("ligado"); return;
-      }
-      if (estado && estado.ok === false) { restaurar(); mostrarResultado(resultado, "erro", mensagemDe(estado, "Falha ao consultar a conexão.")); return; }
-    }
-    restaurar(); mostrarResultado(resultado, "neutro", "Ainda aguardando. Se já concluiu o login, clique novamente para atualizar o status.");
-  }
-  $("cfg-whatsapp-meta-conectar").addEventListener("click", conectarWhatsAppMeta);
-
-  for (const servico of SERVICOS_INTEGRACAO) {
+    for (const servico of SERVICOS_INTEGRACAO) {
       const info = estado && estado[servico] ? estado[servico] : {};
       const conectado = info.conectado === true;
       const selo = $("cfg-" + servico + "-estado");
@@ -2826,10 +2800,60 @@
     restaurar();
     mostrarResultado(resultado, "erro", "O código expirou. Clique em Conectar com GitHub para tentar novamente.");
   }
+  async function conectarWhatsAppMeta() {
+    const botao = $("cfg-whatsapp-meta-conectar");
+    const resultado = $("cfg-whatsapp-meta-res");
+    if (ocupado(botao)) return;
+    const restaurar = ocupar(botao, "Preparando…");
+    mostrarResultado(resultado, "neutro", "Ativando a conexão segura…");
+    const inicio = await api("jarvis_whatsapp_conectar");
+    if (!deuCerto(inicio)) {
+      restaurar();
+      mostrarResultado(resultado, "erro", mensagemDe(inicio, "Não consegui iniciar a conexão com a Meta."));
+      return;
+    }
+    mostrarResultado(resultado, "neutro", "Conclua o login da Meta no navegador. Estou aguardando a conexão…");
+    const limite = Date.now() + 300000;
+    while (Date.now() < limite) {
+      await new Promise(resolve => setTimeout(resolve, 4000));
+      const estado = await api("jarvis_whatsapp_estado");
+      if (estado && estado.conectado) {
+        restaurar();
+        const total = Array.isArray(estado.numeros) ? estado.numeros.length : 1;
+        mostrarResultado(resultado, "ok", total + (total === 1 ? " número WhatsApp conectado ao Jarvis." : " números WhatsApp conectados ao Jarvis."));
+        const selo = $("cfg-whatsapp-estado");
+        selo.textContent = "Conectado";
+        selo.classList.add("ligado");
+        await atualizarEstadoIntegracoes();
+        selo.textContent = "Conectado";
+        selo.classList.add("ligado");
+        return;
+      }
+      if (estado && estado.ok === false) {
+        restaurar();
+        mostrarResultado(resultado, "erro", mensagemDe(estado, "Falha ao consultar a conexão."));
+        return;
+      }
+    }
+    restaurar();
+    mostrarResultado(resultado, "neutro", "Ainda aguardando. Se já concluiu o login, clique novamente para atualizar o status.");
+  }
+  async function desconectarWhatsApp() {
+    const resultado = await api("jarvis_whatsapp_desconectar");
+    mostrarResultado(
+      $("cfg-whatsapp-meta-res"),
+      deuCerto(resultado) ? "ok" : "erro",
+      mensagemDe(resultado, "Não consegui desconectar o WhatsApp."),
+    );
+    if (deuCerto(resultado)) await atualizarEstadoIntegracoes();
+  }
+  $("cfg-whatsapp-meta-conectar").addEventListener("click", conectarWhatsAppMeta);
+
   for (const servico of SERVICOS_INTEGRACAO) {
     $("cfg-" + servico + "-conectar").addEventListener("click",
       () => servico === "github" ? iniciarLoginGithub() : conectarIntegracao(servico));
-    $("cfg-" + servico + "-desconectar").addEventListener("click", () => desconectarIntegracao(servico));
+    $("cfg-" + servico + "-desconectar").addEventListener("click",
+      () => servico === "whatsapp" ? desconectarWhatsApp() : desconectarIntegracao(servico));
   }
 
   function selecionarAba(aba, focar) {
