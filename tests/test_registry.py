@@ -18,6 +18,12 @@ EXPECTED_NAMES = [
     "list_open_apps",
     "open_app",
     "close_app",
+    # cloudflare
+    "cloudflare_list_accounts",
+    "cloudflare_list_workers",
+    "cloudflare_list_pages_projects",
+    "cloudflare_publish_site",
+    "cloudflare_create_pages_project",
     # web
     "open_website",
     "web_search",
