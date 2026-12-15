@@ -1019,34 +1019,18 @@
       </section>
 
       <section id="cfg-painel-sobre" role="tabpanel" aria-labelledby="cfg-aba-sobre" tabindex="0" hidden>
-        <div class="criador">
-          <span class="rotulo">Criado por</span>
-          <strong class="criador-nome">Mateus Miranda</strong>
-          <span>Engenheiro de Software Sênior · Especialista em IA · ex-Microsoft</span>
-          <span class="fraco">22 anos construindo tecnologia · “O Engenheiro de Resultado”</span>
-          <ul class="selos" aria-label="Formação e credenciais">
-            <li>HarvardX · Machine Learning e IA com Python</li>
-            <li>Pós em Sistemas Cognitivos com Agentes de IA</li>
-            <li>Bacharel em Ciência da Computação</li>
-            <li>Membro do IEEE e da SBC</li>
-          </ul>
-          <div class="acoes">
-            <span class="dado">@mateusmirandaia.ia — IA sem hype</span>
-            <button id="cfg-abrir-instagram" class="botao" type="button">Seguir no Instagram</button>
-          </div>
-          <span class="fraco pequeno">Feito para você usar de graça. Se ele te ajudou, me conta lá.</span>
-        </div>
         <dl class="sobre">
-          <dt class="rotulo">Versão</dt><dd><span id="cfg-versao" class="dado selecionavel">—</span></dd>
-          <dt class="rotulo">Repositório</dt>
-          <dd><span class="dado selecionavel">github.com/mateusmirandaia/jarvis</span><button id="cfg-abrir-repo" class="botao" type="button">Abrir no navegador</button></dd>
-          <dt class="rotulo">Configurações</dt>
-          <dd><span id="cfg-pasta-config" class="dado selecionavel">—</span><button id="cfg-abrir-config" class="botao" type="button">Abrir pasta</button></dd>
-          <dt class="rotulo">Logs</dt>
-          <dd><span id="cfg-pasta-logs" class="dado selecionavel">—</span><button id="cfg-abrir-logs" class="botao" type="button">Abrir pasta</button></dd>
+          <dt class="rotulo">Versão</dt>
+          <dd><span id="cfg-versao" class="dado selecionavel">—</span></dd>
         </dl>
-        <p class="nota">A conta grátis do Google tem um limite de uso por minuto e por dia. Se passar, eu aviso, e volta a funcionar sozinho depois de um tempo.</p>
-        <p id="cfg-sobre-res" class="resultado" role="status" aria-live="polite"></p>
+        <div hidden aria-hidden="true">
+          <span id="cfg-pasta-config">—</span>
+          <span id="cfg-pasta-logs">—</span>
+          <button id="cfg-abrir-repo" type="button"></button>
+          <button id="cfg-abrir-config" type="button"></button>
+          <button id="cfg-abrir-logs" type="button"></button>
+          <p id="cfg-sobre-res" role="status" aria-live="polite"></p>
+        </div>
       </section>
     </div>
     <div class="config-rodape">
