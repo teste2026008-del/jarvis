@@ -376,3 +376,34 @@ def jarvis_meta_estado(transport: Any = None) -> dict[str, Any]:
             "numeros": [],
             "mensagem": "Não consegui consultar o status do WhatsApp.",
         }
+
+
+def jarvis_meta_desconectar(transport: Any = None) -> dict[str, Any]:
+    """Desativa os remetentes Meta do Jarvis e apaga os tokens cifrados no servidor."""
+    api_key = _credenciais().get(DISPAROS_API_KEY, "").strip()
+    if not api_key:
+        return {"ok": True, "mensagem": "WhatsApp já está desconectado."}
+    try:
+        with httpx.Client(
+            timeout=TIMEOUT,
+            follow_redirects=True,
+            transport=transport,
+        ) as client:
+            resposta = client.post(
+                f"{DISPAROS_API_URL}/v1/jarvis/whatsapp/disconnect",
+                headers={
+                    "Authorization": f"Bearer {api_key}",
+                    "Accept": "application/json",
+                },
+                json={},
+            )
+            dados = resposta.json()
+        if not resposta.is_success or not dados.get("disconnected"):
+            mensagem = dados.get("error") or "Não consegui desconectar o WhatsApp no servidor."
+            return {"ok": False, "mensagem": str(mensagem)}
+        return {"ok": True, "mensagem": "WhatsApp desconectado do Jarvis."}
+    except (httpx.HTTPError, ValueError, TypeError):
+        return {
+            "ok": False,
+            "mensagem": "Não consegui falar com o servidor para desconectar o WhatsApp.",
+        }
