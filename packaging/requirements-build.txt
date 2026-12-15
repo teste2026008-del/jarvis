@@ -11,6 +11,7 @@ python-dotenv==1.2.4
 PyAudio==0.2.14
 Send2Trash==2.2.0
 httpx==0.28.1
+psutil==7.2.2
 pywebview==6.2.1
 pypdf==7.1.1
 python-docx==1.2.0
