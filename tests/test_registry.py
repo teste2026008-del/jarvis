@@ -15,6 +15,7 @@ EXPECTED_NAMES = [
     # system
     "current_time",
     "system_status",
+    "turbo_optimize",
     # apps
     "list_open_apps",
     "open_app",
