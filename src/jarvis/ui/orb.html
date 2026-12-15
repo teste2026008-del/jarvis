@@ -878,11 +878,15 @@
         <p>Conecte suas contas para permitir que o Jarvis acesse os serviços oficiais. Cada conexão é testada antes de salvar.</p>
         <div class="integracao-card">
           <div class="integracao-topo"><h2>WhatsApp Cloud API</h2><span id="cfg-whatsapp-estado" class="estado-integracao">Desconectado</span></div>
-          <p class="fraco pequeno">Conexão oficial da Meta. Use um token válido e o ID do número de telefone do WhatsApp Business.</p>
-          <div class="campo"><label for="cfg-whatsapp-token">Token de acesso da Meta</label><input id="cfg-whatsapp-token" class="chave" type="password" autocomplete="off" spellcheck="false" placeholder="Cole o token de acesso"></div>
-          <div class="campo"><label for="cfg-whatsapp-id">Phone Number ID</label><input id="cfg-whatsapp-id" type="text" inputmode="numeric" autocomplete="off" placeholder="ID numérico do telefone"></div>
-          <div class="acoes"><button id="cfg-whatsapp-conectar" class="botao primario" type="button">Testar e conectar</button><button id="cfg-whatsapp-desconectar" class="botao perigo" type="button">Desconectar</button><button class="botao mostrar" type="button" data-alvo="cfg-whatsapp-token" aria-pressed="false">Mostrar token</button></div>
-          <p id="cfg-whatsapp-res" class="resultado" role="status" aria-live="polite"></p>
+          <p class="fraco pequeno">Conexão oficial da Meta. Entre na sua conta, escolha a BM e selecione o número; o Jarvis configura o restante automaticamente.</p>
+          <div class="acoes"><button id="cfg-whatsapp-meta-conectar" class="botao primario" type="button">Conectar com a Meta</button><button id="cfg-whatsapp-desconectar" class="botao perigo" type="button">Desconectar</button></div>
+          <p id="cfg-whatsapp-meta-res" class="resultado" role="status" aria-live="polite">Primeiro conecte o GitHub para ativar a integração com segurança.</p>
+          <details class="integracao-avancada"><summary>Configuração manual (opcional)</summary>
+            <div class="campo"><label for="cfg-whatsapp-token">Token de acesso da Meta</label><input id="cfg-whatsapp-token" class="chave" type="password" autocomplete="off" spellcheck="false" placeholder="Cole o token de acesso"></div>
+            <div class="campo"><label for="cfg-whatsapp-id">Phone Number ID</label><input id="cfg-whatsapp-id" type="text" inputmode="numeric" autocomplete="off" placeholder="ID numérico do telefone"></div>
+            <div class="acoes"><button id="cfg-whatsapp-conectar" class="botao primario" type="button">Testar e conectar manualmente</button><button class="botao mostrar" type="button" data-alvo="cfg-whatsapp-token" aria-pressed="false">Mostrar token</button></div>
+            <p id="cfg-whatsapp-res" class="resultado" role="status" aria-live="polite"></p>
+          </details>
         </div>
         <div class="integracao-card">
           <div class="integracao-topo"><h2>Cloudflare</h2><span id="cfg-cloudflare-estado" class="estado-integracao">Desconectado</span></div>
@@ -2717,7 +2721,33 @@
     github: { token: null, extra: null },
   };
   function renderizarIntegracoes(estado) {
-    for (const servico of SERVICOS_INTEGRACAO) {
+    async function conectarWhatsAppMeta() {
+    const botao = $("cfg-whatsapp-meta-conectar");
+    const resultado = $("cfg-whatsapp-meta-res");
+    if (ocupado(botao)) return;
+    const restaurar = ocupar(botao, "Preparando…");
+    mostrarResultado(resultado, "neutro", "Ativando a conexão segura…");
+    const inicio = await api("jarvis_whatsapp_conectar");
+    if (!deuCerto(inicio)) { restaurar(); mostrarResultado(resultado, "erro", mensagemDe(inicio, "Não consegui iniciar a conexão com a Meta.")); return; }
+    mostrarResultado(resultado, "neutro", "Conclua o login da Meta no navegador. Estou aguardando a conexão…");
+    const limite = Date.now() + 300000;
+    while (Date.now() < limite) {
+      await new Promise(resolve => setTimeout(resolve, 4000));
+      const estado = await api("jarvis_whatsapp_estado");
+      if (estado && estado.conectado) {
+        restaurar();
+        const total = Array.isArray(estado.numeros) ? estado.numeros.length : 1;
+        mostrarResultado(resultado, "ok", total + (total === 1 ? " número WhatsApp conectado ao Jarvis." : " números WhatsApp conectados ao Jarvis."));
+        const selo = $("cfg-whatsapp-estado"); selo.textContent = "Conectado"; selo.classList.add("ligado");
+        await atualizarEstadoIntegracoes(); selo.textContent = "Conectado"; selo.classList.add("ligado"); return;
+      }
+      if (estado && estado.ok === false) { restaurar(); mostrarResultado(resultado, "erro", mensagemDe(estado, "Falha ao consultar a conexão.")); return; }
+    }
+    restaurar(); mostrarResultado(resultado, "neutro", "Ainda aguardando. Se já concluiu o login, clique novamente para atualizar o status.");
+  }
+  $("cfg-whatsapp-meta-conectar").addEventListener("click", conectarWhatsAppMeta);
+
+  for (const servico of SERVICOS_INTEGRACAO) {
       const info = estado && estado[servico] ? estado[servico] : {};
       const conectado = info.conectado === true;
       const selo = $("cfg-" + servico + "-estado");
