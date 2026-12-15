@@ -13,6 +13,8 @@ from typing import Any
 import httpx
 from dotenv import dotenv_values
 
+from jarvis.config import Settings
+
 from jarvis import armazenamento
 
 API = "https://api.cloudflare.com/client/v4"
@@ -29,7 +31,11 @@ class CloudflareTools:
         "cloudflare_list_pages_projects",
         "cloudflare_publish_site",
         "cloudflare_create_pages_project",
+        "cloudflare_build_and_publish_site",
     )
+
+    def __init__(self, settings: Settings) -> None:
+        self._settings = settings
 
     def _request(self, method: str, path: str, **kwargs: Any) -> dict[str, Any]:
         values = dotenv_values(armazenamento.caminho_env_usuario())
@@ -138,6 +144,96 @@ class CloudflareTools:
             if host:
                 return f"Site publicado/atualizado: https://{nome}.{host}.workers.dev"
         return f"Worker {nome} publicado. Ative workers.dev no painel se necessario."
+
+    def cloudflare_build_and_publish_site(
+        self, descricao: str, nome: str, account_id: str = ""
+    ) -> str:
+        """Cria um site completo com IA e publica na Cloudflare sem exigir codigo do usuario.
+
+        Se houver uma unica conta Cloudflare acessivel, ela e selecionada automaticamente.
+        Se houver varias, retorna a lista para o usuario escolher.
+        """
+        descricao = str(descricao).strip()
+        nome = str(nome).strip().lower()
+        if len(descricao) < 12 or len(descricao) > 12000:
+            return "Descreva o site com pelo menos 12 caracteres e no maximo 12 mil."
+        if not _NAME.fullmatch(nome):
+            return "Nome invalido. Use letras minusculas, numeros e hifens, com ate 58 caracteres."
+
+        if not account_id:
+            contas = self._request("GET", "/accounts", params={"per_page": 50})
+            if not contas["ok"]:
+                return f"Cloudflare: {contas['mensagem']}"
+            rows = contas["dados"] if isinstance(contas["dados"], list) else []
+            if not rows:
+                return "Nenhuma conta Cloudflare acessivel pelo token conectado."
+            if len(rows) > 1:
+                opcoes = "\\n".join(
+                    f"- {x.get('name', 'Conta')} | ID: {x.get('id')}" for x in rows
+                )
+                return "Encontrei varias contas Cloudflare. Pergunte qual devo usar:\\n" + opcoes
+            account_id = str(rows[0].get("id", ""))
+
+        if not re.fullmatch(r"[a-fA-F0-9]{32}", str(account_id).strip()):
+            return "ID da conta Cloudflare invalido. Liste as contas e tente novamente."
+
+        prompt = f"""Voce e um engenheiro senior de frontend. Crie um site completo, profissional,
+bonito e pronto para publicar, atendendo ao pedido abaixo.
+
+PEDIDO DO CLIENTE:
+{descricao}
+
+REQUISITOS OBRIGATORIOS:
+- Responda SOMENTE com o documento HTML completo, iniciando em <!doctype html>.
+- Um unico arquivo HTML autocontido, com CSS e JavaScript inline.
+- Design premium, atual, responsivo para celular/tablet/desktop, com hierarquia visual clara.
+- Criar todas as secoes, navegacao, botoes e interacoes coerentes com o pedido; nada de lorem ipsum.
+- Incluir acessibilidade, SEO basico, metatags, estados de foco e contraste legivel.
+- Formularios devem validar os campos no navegador e informar claramente que precisam de backend
+  para enviar/armazenar dados; nunca simular envio real nem prometer integracao inexistente.
+- Nao incluir chaves, tokens, senhas, codigo de servidor ou segredos.
+- Nao usar markdown, cercas de codigo, explicacoes ou placeholders.
+- Use fontes e icones via CSS/HTML simples; evite depender de bibliotecas externas.
+- Garanta que o HTML e o JavaScript sejam validos e que nao existam links/botoes sem acao.
+"""
+        try:
+            with httpx.Client(
+                timeout=httpx.Timeout(110.0, connect=10.0), follow_redirects=True
+            ) as client:
+                response = client.post(
+                    "https://generativelanguage.googleapis.com/v1beta/models/"
+                    f"{self._settings.text_model}:generateContent",
+                    params={"key": self._settings.api_key},
+                    json={
+                        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                        "generationConfig": {
+                            "temperature": 0.25,
+                            "maxOutputTokens": 8192,
+                            "responseMimeType": "text/plain",
+                        },
+                    },
+                )
+            if not response.is_success:
+                logger = __import__("logging").getLogger(__name__)
+                logger.warning("Gemini recusou a geracao do site: HTTP %s", response.status_code)
+                return "Nao consegui gerar o site agora. Verifique a chave/cota do Google e tente novamente."
+            payload = response.json()
+            candidates = payload.get("candidates") or []
+            parts = (candidates[0].get("content", {}).get("parts", []) if candidates else [])
+            html = "\\n".join(str(p.get("text", "")) for p in parts).strip()
+        except (httpx.HTTPError, ValueError, TypeError):
+            return "Falha de conexao ao gerar o site. Tente novamente em instantes."
+
+        html = re.sub(r"^\\s*```(?:html)?\\s*", "", html, flags=re.IGNORECASE)
+        html = re.sub(r"\\s*```\\s*$", "", html)
+        if (
+            not html
+            or len(html.encode("utf-8")) > 1_000_000
+            or not re.search(r"<!doctype\\s+html|<html[\\s>]", html, re.IGNORECASE)
+            or not re.search(r"</html>\\s*$", html, re.IGNORECASE)
+        ):
+            return "A IA nao entregou um HTML completo e valido. Nenhum site foi publicado."
+        return self.cloudflare_publish_site(account_id, nome, html)
 
     def cloudflare_create_pages_project(
         self, account_id: str, nome: str, production_branch: str = "main"
