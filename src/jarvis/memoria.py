@@ -79,9 +79,12 @@ def _registros_validos() -> list[dict[str, str]]:
             for linha in entrada:
                 try:
                     item = json.loads(linha)
-                    if (isinstance(item, dict) and isinstance(item.get("data"), str)
-                            and item.get("interlocutor") in {"voce", "jarvis"}
-                            and isinstance(item.get("texto"), str)):
+                    if (
+                        isinstance(item, dict)
+                        and isinstance(item.get("data"), str)
+                        and item.get("interlocutor") in {"voce", "jarvis"}
+                        and isinstance(item.get("texto"), str)
+                    ):
                         resultado.append(item)
                 except (ValueError, TypeError):
                     continue
@@ -178,8 +181,12 @@ def configurar(dias: object) -> dict[str, Any]:
         if not _gravar_atomico(caminho_config(), json.dumps({"dias": dias}, indent=2)):
             return {"ok": False, "mensagem": "Não consegui salvar o prazo da memória."}
         removidos = _limpar_expirados()
-        return {"ok": True, "dias": dias, "removidos": removidos,
-                "mensagem": f"Retenção de {dias} dias salva."}
+        return {
+            "ok": True,
+            "dias": dias,
+            "removidos": removidos,
+            "mensagem": f"Retenção de {dias} dias salva.",
+        }
 
 
 def apagar_tudo() -> dict[str, Any]:
