@@ -216,7 +216,10 @@ REQUISITOS OBRIGATORIOS:
             if not response.is_success:
                 logger = logging.getLogger(__name__)
                 logger.warning("Gemini recusou a geracao do site: HTTP %s", response.status_code)
-                return "Não consegui gerar o site agora. Verifique a chave/cota do Google e tente novamente."
+                return (
+                    "Não consegui gerar o site agora. Verifique a chave/cota do Google "
+                    "e tente novamente."
+                )
             payload = response.json()
             candidates = payload.get("candidates") or []
             parts = (candidates[0].get("content", {}).get("parts", []) if candidates else [])
