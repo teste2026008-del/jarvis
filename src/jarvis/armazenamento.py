@@ -40,6 +40,7 @@ CHAVES_PERMITIDAS: frozenset[str] = frozenset(
         "GITHUB_TOKEN",
         "WHATSAPP_ACCESS_TOKEN",
         "WHATSAPP_PHONE_NUMBER_ID",
+        "JARVIS_DISPAROS_API_KEY",
     }
 )
 
