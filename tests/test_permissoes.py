@@ -48,6 +48,7 @@ CONTRATO: dict[str, tuple[str, Any] | None] = {
     "cloudflare_list_pages_projects": ("internet", True),
     "cloudflare_publish_site": ("internet", True),
     "cloudflare_create_pages_project": ("internet", True),
+    "cloudflare_build_and_publish_site": ("internet", True),
     "draft_email": ("email", True),
     "list_folder": ("arquivos", "ler"),
     "find_file": ("arquivos", "ler"),
