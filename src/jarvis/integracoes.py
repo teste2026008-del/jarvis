@@ -3,6 +3,7 @@
 As credenciais ficam no .env privado do usuario. O modulo nunca devolve tokens
 nem inclui cabecalhos de autenticacao em mensagens ou logs.
 """
+
 from __future__ import annotations
 
 from typing import Any
@@ -104,8 +105,7 @@ def _requisicao(
         return {
             "ok": False,
             "mensagem": (
-                "A Meta recusou o token ou o ID do número. "
-                "Confira as permissões WhatsApp Business."
+                "A Meta recusou o token ou o ID do número. Confira as permissões WhatsApp Business."
             ),
         }
 
@@ -168,11 +168,7 @@ def github_iniciar_login(transport: Any = None) -> dict[str, Any]:
                 headers={"Accept": "application/json"},
             )
             dados = resposta.json()
-        if (
-            not resposta.is_success
-            or not dados.get("device_code")
-            or not dados.get("user_code")
-        ):
+        if not resposta.is_success or not dados.get("device_code") or not dados.get("user_code"):
             return {
                 "ok": False,
                 "mensagem": (
@@ -188,9 +184,7 @@ def github_iniciar_login(transport: Any = None) -> dict[str, Any]:
         return {
             "ok": True,
             "codigo": str(dados["user_code"]),
-            "verificacao": str(
-                dados.get("verification_uri", "https://github.com/login/device")
-            ),
+            "verificacao": str(dados.get("verification_uri", "https://github.com/login/device")),
             "intervalo": int(_GITHUB_DEVICE["interval"]),
             "expira_em": max(60, int(dados.get("expires_in", 900))),
         }
