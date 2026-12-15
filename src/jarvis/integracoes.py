@@ -7,6 +7,7 @@ nem inclui cabecalhos de autenticacao em mensagens ou logs.
 from __future__ import annotations
 
 from typing import Any
+from urllib.parse import urlencode
 
 import httpx
 from dotenv import dotenv_values
@@ -238,3 +239,60 @@ def github_concluir_login(transport: Any = None) -> dict[str, Any]:
         return {**resultado, "pendente": False}
     except (httpx.HTTPError, ValueError, TypeError):
         return {"ok": False, "mensagem": "Falha ao concluir o login do GitHub."}
+
+
+DISPAROS_API_URL = "https://disparos-api.teste2026008.workers.dev"
+DISPAROS_API_KEY = "JARVIS_DISPAROS_API_KEY"
+
+
+def jarvis_meta_preparar(transport: Any = None) -> dict[str, Any]:
+    """Provisiona o Jarvis no DISPAROS e prepara uma sessão oficial Embedded Signup."""
+    valores = _credenciais()
+    github_token = valores.get("GITHUB_TOKEN", "").strip()
+    if not github_token:
+        return {"ok": False, "mensagem": "Conecte primeiro sua conta GitHub na aba Integrações."}
+    api_key = valores.get(DISPAROS_API_KEY, "").strip()
+    try:
+        with httpx.Client(timeout=TIMEOUT, follow_redirects=True, transport=transport) as client:
+            if not api_key:
+                resposta = client.post(
+                    f"{DISPAROS_API_URL}/v1/jarvis/bootstrap",
+                    headers={"Authorization": f"Bearer {github_token}", "Accept": "application/json"},
+                )
+                dados = resposta.json()
+                if not resposta.is_success or not dados.get("api_key"):
+                    return {"ok": False, "mensagem": str(dados.get("error") or "Não foi possível ativar o Jarvis no servidor.")}
+                api_key = str(dados["api_key"])
+                if not armazenamento.salvar_segredos({DISPAROS_API_KEY: api_key}):
+                    return {"ok": False, "mensagem": "Não consegui guardar a chave privada neste computador."}
+            headers = {"Authorization": f"Bearer {api_key}", "Accept": "application/json"}
+            config_response = client.get(f"{DISPAROS_API_URL}/v1/meta/config", headers=headers)
+            config = config_response.json()
+            if not config_response.is_success or not config.get("ready"):
+                return {"ok": False, "mensagem": str(config.get("error") or "A configuração da Meta no servidor ainda não está completa.")}
+            session_response = client.post(f"{DISPAROS_API_URL}/v1/meta/signup/start", headers=headers, json={})
+            session = session_response.json()
+            if not session_response.is_success or not session.get("state"):
+                return {"ok": False, "mensagem": str(session.get("error") or "Não consegui iniciar a sessão de conexão Meta.")}
+        fragment = urlencode({"state": session["state"], "app_id": session.get("app_id") or config.get("app_id", ""), "config_id": session.get("config_id") or config.get("config_id", ""), "graph_version": session.get("graph_version") or config.get("graph_version", "v23.0")})
+        return {"ok": True, "url": f"{DISPAROS_API_URL}/jarvis/connect#{fragment}", "mensagem": "Abrindo a conexão oficial da Meta."}
+    except (httpx.HTTPError, ValueError, TypeError):
+        return {"ok": False, "mensagem": "Não consegui falar com o servidor DISPAROS. Tente novamente."}
+
+
+def jarvis_meta_estado(transport: Any = None) -> dict[str, Any]:
+    """Consulta os números Meta conectados ao cliente privado do Jarvis."""
+    api_key = _credenciais().get(DISPAROS_API_KEY, "").strip()
+    if not api_key:
+        return {"ok": True, "conectado": False, "numeros": []}
+    try:
+        with httpx.Client(timeout=TIMEOUT, follow_redirects=True, transport=transport) as client:
+            resposta = client.get(f"{DISPAROS_API_URL}/v1/numbers", headers={"Authorization": f"Bearer {api_key}", "Accept": "application/json"})
+            dados = resposta.json()
+        if not resposta.is_success:
+            return {"ok": False, "conectado": False, "numeros": [], "mensagem": str(dados.get("error") or "Não consegui consultar a conexão WhatsApp.")}
+        numeros = dados.get("numbers") if isinstance(dados.get("numbers"), list) else []
+        meta = [n for n in numeros if isinstance(n, dict) and n.get("provider") == "meta"]
+        return {"ok": True, "conectado": bool(meta), "numeros": meta}
+    except (httpx.HTTPError, ValueError, TypeError):
+        return {"ok": False, "conectado": False, "numeros": [], "mensagem": "Não consegui consultar o status do WhatsApp."}
