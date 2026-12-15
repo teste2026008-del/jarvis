@@ -2761,6 +2761,14 @@
   async function atualizarEstadoIntegracoes() {
     const estado = await api("integracoes_estado");
     if (estado && typeof estado === "object") renderizarIntegracoes(estado);
+    const meta = await api("jarvis_whatsapp_estado");
+    if (meta && meta.conectado) {
+      const selo = $("cfg-whatsapp-estado");
+      selo.textContent = "Conectado";
+      selo.classList.add("ligado");
+      const resultado = $("cfg-whatsapp-meta-res");
+      if (resultado && !resultado.textContent.trim()) mostrarResultado(resultado, "ok", "WhatsApp conectado ao Jarvis.");
+    }
   }
   async function conectarIntegracao(servico) {
     const campos = CAMPOS_INTEGRACAO[servico];
