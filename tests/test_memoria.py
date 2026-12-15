@@ -58,3 +58,14 @@ def test_apagar_tudo_nao_apaga_configuracao(monkeypatch, tmp_path):
     assert memoria.apagar_tudo()["ok"]
     assert memoria.estado()["total"] == 0
     assert memoria.estado()["dias"] == 15
+
+
+
+def test_contexto_recente_retorna_falas_em_ordem_e_respeita_limite(monkeypatch, tmp_path):
+    _paths(monkeypatch, tmp_path)
+    memoria.registrar("voce", "Lembre que meu projeto se chama Nexus")
+    memoria.registrar("jarvis", "Vou lembrar, senhor.")
+    contexto = memoria.contexto_recente()
+    assert contexto.index("Usuário:") < contexto.index("Jarvis:")
+    assert "Nexus" in contexto
+    assert len(memoria.contexto_recente(12)) == 12
