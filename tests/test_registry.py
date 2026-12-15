@@ -88,7 +88,7 @@ def test_ferramentas_tem_docstring_e_assinatura(registry: ToolRegistry) -> None:
 
 def test_parametros_em_portugues(registry: ToolRegistry) -> None:
     assert list(inspect.signature(registry.get("open_app")).parameters) == ["nome"]
-    assert list(inspect.signature(registry.get("close_app")).parameters) == ["nome", "forcar"]
+    assert list(inspect.signature(registry.get("close_app")).parameters) == ["nome", "forcar", "aba"]
     assert list(inspect.signature(registry.get("move_or_rename")).parameters) == [
         "origem",
         "destino",
