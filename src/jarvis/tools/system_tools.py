@@ -123,7 +123,7 @@ class SystemTools:
                         caminho.unlink()
                         removidos += 1
                         bytes_liberados += tamanho
-                    except (OSError, PermissionError):
+                    except OSError:
                         ignorados += 1
                 if removidos + ignorados >= TURBO_MAX_FILES:
                     break
