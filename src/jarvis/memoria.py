@@ -11,7 +11,7 @@ import logging
 import os
 import tempfile
 import threading
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -92,7 +92,7 @@ def _registros_validos() -> list[dict[str, str]]:
 
 def _limpar_expirados() -> int:
     dias = _ler_config()["dias"]
-    limite = datetime.now(timezone.utc) - timedelta(days=dias)
+    limite = datetime.now(UTC) - timedelta(days=dias)
     atuais = []
     removidos = 0
     for item in _registros_validos():
