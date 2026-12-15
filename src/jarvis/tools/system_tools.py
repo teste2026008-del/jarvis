@@ -107,9 +107,7 @@ class SystemTools:
             # Nao segue links simbolicos, nao remove pastas e nunca toca em arquivos recentes.
             for raiz, diretorios, arquivos in os.walk(temporarios, topdown=True, followlinks=False):
                 diretorios[:] = [
-                    nome
-                    for nome in diretorios
-                    if not (Path(raiz) / nome).is_symlink()
+                    nome for nome in diretorios if not (Path(raiz) / nome).is_symlink()
                 ]
                 for nome in arquivos:
                     if removidos + ignorados >= TURBO_MAX_FILES:
