@@ -94,7 +94,10 @@ class SystemTools:
                 or temporarios == home
                 or temporarios in home.parents
             ):
-                return (\n                    "Nao executei a limpeza: a pasta temporaria nao passou na verificacao de "\n                    "seguranca."\n                )
+                return (
+                    "Nao executei a limpeza: a pasta temporaria nao passou na verificacao de "
+                    "seguranca."
+                )
 
             limite = time.time() - TURBO_MIN_AGE_DAYS * 24 * 60 * 60
             removidos = 0
