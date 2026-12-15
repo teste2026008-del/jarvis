@@ -178,6 +178,24 @@ def estado() -> dict[str, Any]:
         }
 
 
+
+def contexto_recente(max_caracteres: int = 12000) -> str:
+    """Devolve um trecho recente para continuidade entre sessoes, sem exceder o limite."""
+    if isinstance(max_caracteres, bool) or not isinstance(max_caracteres, int):
+        return ""
+    limite = max(0, min(max_caracteres, 30000))
+    if not limite:
+        return ""
+    with _lock:
+        _limpar_expirados()
+        linhas = []
+        for item in _registros_validos():
+            nome = "Usuário" if item["interlocutor"] == "voce" else "Jarvis"
+            linhas.append(f"{nome}: {item['texto']}")
+        texto = "\\n".join(linhas)
+        return texto[-limite:]
+
+
 def configurar(dias: object) -> dict[str, Any]:
     if isinstance(dias, bool) or not isinstance(dias, int) or dias not in DIAS_PERMITIDOS:
         return {"ok": False, "mensagem": "Escolha um prazo válido para a memória."}
