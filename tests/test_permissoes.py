@@ -536,6 +536,13 @@ def _api(**kwargs: Any) -> ApiJs:
 def test_metodos_novos_estao_na_lista_fechada() -> None:
     assert "permissoes_estado" in METODOS_PUBLICOS
     assert "salvar_permissoes" in METODOS_PUBLICOS
+    assert set(METODOS_PUBLICOS) >= {
+        "integracoes_estado",
+        "integracao_conectar",
+        "integracao_desconectar",
+        "github_login_iniciar",
+        "github_login_concluir",
+    }
     assert list(METODOS_PUBLICOS) == sorted(METODOS_PUBLICOS)
 
 
@@ -634,7 +641,7 @@ HTML = (Path(__file__).resolve().parents[1] / "src" / "jarvis" / "ui" / "orb.htm
 
 def test_aba_permissoes_entre_geral_e_chave() -> None:
     abas = re.findall(r'role="tab"[^>]*data-aba="([a-z]+)"', HTML)
-    assert abas == ["geral", "permissoes", "chave", "elevenlabs", "sobre"]
+    assert abas == ["geral", "conexoes", "permissoes", "chave", "elevenlabs", "sobre"]
     assert ">Permissões</button>" in HTML
     assert 'id="cfg-painel-permissoes" role="tabpanel"' in HTML
 
