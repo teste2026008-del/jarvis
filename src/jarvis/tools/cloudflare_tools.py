@@ -9,7 +9,6 @@ from __future__ import annotations
 import json
 import logging
 import re
-import webbrowser
 from typing import Any
 
 import httpx
@@ -144,16 +143,9 @@ class CloudflareTools:
             host = subdomain["dados"].get("subdomain")
             if host:
                 url = f"https://{nome}.{host}.workers.dev"
-                try:
-                    # Mostra imediatamente a versao recem-publicada no navegador padrao.
-                    # new=0 reutiliza a janela do navegador quando o navegador permitir.
-                    webbrowser.open(url, new=0)
-                except Exception:  # noqa: BLE001 - falha ao abrir navegador nao desfaz a publicacao
-                    logging.getLogger(__name__).warning(
-                        "site publicado, mas nao consegui abrir a pagina automaticamente",
-                        exc_info=True,
-                    )
-                return f"Site publicado/atualizado e aberto no navegador: {url}"
+                # O Worker existente recebe a nova versao no mesmo endereco.
+                # Nao abre outra aba nem altera a navegacao atual do usuario.
+                return f"Site atualizado e publicado no mesmo endereco: {url}"
         return f"Worker {nome} publicado. Ative workers.dev no painel se necessario."
 
     def cloudflare_build_and_publish_site(
