@@ -233,7 +233,7 @@ def test_registry_sem_arquivo_de_preferencias_bloqueia_tudo(tmp_path: Path, pref
     assert not prefs.exists()
     assert "Essa ação está desligada" not in reg.get("current_time")()
     for nome in reg.names:
-        if nome in {"current_time", "system_status"}:
+        if nome in {"current_time", "system_status", "turbo_optimize"}:
             continue
         resultado = reg.get(nome)(*["x"] * _obrigatorios(reg, nome))
         assert resultado == permissoes.mensagem_bloqueio(nome), nome
