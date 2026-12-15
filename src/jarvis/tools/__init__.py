@@ -19,6 +19,7 @@ from jarvis.errors import safe_tool
 from jarvis.logging_setup import registrar_segredos
 from jarvis.tools import permissoes
 from jarvis.tools.app_tools import AppTools
+from jarvis.tools.cloudflare_tools import CloudflareTools
 from jarvis.tools.file_tools import FileTools
 from jarvis.tools.office_tools import OfficeTools
 from jarvis.tools.security import PathGuard
@@ -123,6 +124,7 @@ class ToolRegistry:
         providers: tuple[Any, ...] = (
             SystemTools(),
             self._apps,
+            CloudflareTools(),
             WebTools(),
             files,
             OfficeTools(self._guard),
