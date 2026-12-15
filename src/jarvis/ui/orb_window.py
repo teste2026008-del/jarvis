@@ -23,6 +23,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from jarvis import memoria
 from jarvis.assistants.observer import Speaker, State
 from jarvis.config import pasta_pacote
 from jarvis.errors import ConfigError
@@ -238,8 +239,12 @@ class OrbWindow:
         self._wake.set()
 
     def on_transcript(self, speaker: Speaker, text: str) -> None:
-        """Mostra a ultima fala como legenda embaixo do orb."""
+        """Mostra a fala no orb e guarda falas do usuario/Jarvis na memoria local."""
         self._enqueue(f"window.jarvis.addLine({json.dumps(speaker)}, {json.dumps(text)})")
+        try:
+            memoria.registrar(speaker, text)
+        except Exception:  # noqa: BLE001 - memoria nunca pode interromper o assistente
+            logger.warning("falha ao salvar fala na memoria local", exc_info=True)
 
     def on_tool(self, name: str, ok: bool) -> None:
         """Mostra a acao executada no log "Atividade" do HUD."""
